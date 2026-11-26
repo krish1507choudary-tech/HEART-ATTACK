@@ -1,0 +1,1456 @@
+fileFormatVersion: 2
+guid: f62136c9956409843bae8fe63f521d28
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3623777561902166171
+    second: CircleDay_0
+  - first:
+      213: 4823461642328985092
+    second: CircleDay_1
+  - first:
+      213: 5361678083212165873
+    second: CircleDay_2
+  - first:
+      213: -8105078830116651887
+    second: CircleDay_3
+  - first:
+      213: 6908982830377961023
+    second: CircleDay_4
+  - first:
+      213: -5917740892068871300
+    second: CircleDay_5
+  - first:
+      213: -6499855550941765666
+    second: CircleDay_6
+  - first:
+      213: -7077272984190059373
+    second: CircleDay_7
+  - first:
+      213: 4457817375782713213
+    second: CircleDay_8
+  - first:
+      213: 6276912132821403360
+    second: CircleDay_9
+  - first:
+      213: 4655888592415954607
+    second: CircleDay_10
+  - first:
+      213: 4364079274621715328
+    second: CircleDay_11
+  - first:
+      213: -6216982279060667326
+    second: CircleDay_12
+  - first:
+      213: 3516636258062849513
+    second: CircleDay_13
+  - first:
+      213: 6868802335554322053
+    second: CircleDay_14
+  - first:
+      213: -4085690554390252199
+    second: CircleDay_15
+  - first:
+      213: 815267431979124491
+    second: CircleDay_16
+  - first:
+      213: -3081158218600248087
+    second: CircleDay_17
+  - first:
+      213: 8948961292039036420
+    second: CircleDay_18
+  - first:
+      213: -6138958696299913501
+    second: CircleDay_19
+  - first:
+      213: 4835014254052606729
+    second: CircleDay_20
+  - first:
+      213: -2320517731231581968
+    second: CircleDay_21
+  - first:
+      213: 179907123294710182
+    second: CircleDay_22
+  - first:
+      213: -6169549117695519486
+    second: CircleDay_23
+  - first:
+      213: 2910110768711009452
+    second: CircleDay_24
+  - first:
+      213: -6639364753767801177
+    second: CircleDay_25
+  - first:
+      213: -3641450690389182534
+    second: CircleDay_26
+  - first:
+      213: 2594981077131240635
+    second: CircleDay_27
+  - first:
+      213: -7630735903112020910
+    second: CircleDay_28
+  - first:
+      213: -8205055632751610971
+    second: CircleDay_29
+  - first:
+      213: 3972844078858485645
+    second: CircleDay_30
+  - first:
+      213: -5908325768764473611
+    second: CircleDay_31
+  - first:
+      213: -6502316853434492400
+    second: CircleDay_32
+  - first:
+      213: 695631989711158320
+    second: CircleDay_33
+  - first:
+      213: -7649318827278501272
+    second: CircleDay_34
+  - first:
+      213: -4893094911008836063
+    second: CircleDay_35
+  - first:
+      213: -2717864422990227778
+    second: CircleDay_36
+  - first:
+      213: 2504528390999855766
+    second: CircleDay_37
+  - first:
+      213: -9150812800535832848
+    second: CircleDay_38
+  - first:
+      213: -5505606949271101002
+    second: CircleDay_39
+  - first:
+      213: 5063141064889084455
+    second: CircleDay_40
+  - first:
+      213: -9176339691050654642
+    second: CircleDay_41
+  - first:
+      213: -8550974610087924587
+    second: CircleDay_42
+  - first:
+      213: 3843555251318742801
+    second: CircleDay_43
+  - first:
+      213: 2377364045558175461
+    second: CircleDay_44
+  - first:
+      213: 150999425730095792
+    second: CircleDay_45
+  - first:
+      213: 2007672035594041262
+    second: CircleDay_46
+  - first:
+      213: -3110060773319816227
+    second: CircleDay_47
+  - first:
+      213: -6325037594070670591
+    second: CircleDay_48
+  - first:
+      213: 6270401577317244703
+    second: CircleDay_49
+  - first:
+      213: 7645562021723278896
+    second: CircleDay_50
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CircleDay_0
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 477
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90b5323e7e3a4230800000000000000
+      internalID: 3623777561902166171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_1
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 484
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40ecdb2dec060f240800000000000000
+      internalID: 4823461642328985092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_2
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 488
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f2cbdd2fc1886a40800000000000000
+      internalID: 5361678083212165873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_3
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 488
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19cbb5e1fb9f48f80800000000000000
+      internalID: -8105078830116651887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_4
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 484
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3683f36743a1ef50800000000000000
+      internalID: 6908982830377961023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_5
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 477
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c738e6f1306ffdda0800000000000000
+      internalID: -5917740892068871300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_6
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 451
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edfd3ca60dfdbc5a0800000000000000
+      internalID: -6499855550941765666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_7
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 466
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39cf1e6c7b978cd90800000000000000
+      internalID: -7077272984190059373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_8
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 466
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d77b715e8495ddd30800000000000000
+      internalID: 4457817375782713213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_9
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 451
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6c82b04521c1750800000000000000
+      internalID: 6276912132821403360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_10
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 433
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa61fb0c10a0d9040800000000000000
+      internalID: 4655888592415954607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_11
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 433
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 083c8777af2509c30800000000000000
+      internalID: 4364079274621715328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_12
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 413
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 244c0b16e87d8b9a0800000000000000
+      internalID: -6216982279060667326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_13
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 413
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e558167b0a9dc030800000000000000
+      internalID: 3516636258062849513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_14
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 390
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58eb61be453e25f50800000000000000
+      internalID: 6868802335554322053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_15
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 120
+        width: 272
+        height: 272
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95576637616bc47c0800000000000000
+      internalID: -4085690554390252199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_16
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 390
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b078f00f869605b00800000000000000
+      internalID: 815267431979124491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_17
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 364
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ec8e83cce68d35d0800000000000000
+      internalID: -3081158218600248087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_18
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 364
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40e15b8a1e8113c70800000000000000
+      internalID: 8948961292039036420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_19
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 337
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ee9f3067990ecaa0800000000000000
+      internalID: -6138958696299913501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_20
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 337
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90381c8d8db691340800000000000000
+      internalID: 4835014254052606729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_21
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 308
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f832f60b6ddbcfd0800000000000000
+      internalID: -2320517731231581968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_22
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 308
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a92b8053982f7200800000000000000
+      internalID: 179907123294710182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_23
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 279
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2051f6fd3cb516aa0800000000000000
+      internalID: -6169549117695519486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_24
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 279
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca40f02635ac26820800000000000000
+      internalID: 2910110768711009452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_25
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 248
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aedb6deeec3cd3a0800000000000000
+      internalID: -6639364753767801177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_26
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 248
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab7704ce3e7f67dc0800000000000000
+      internalID: -3641450690389182534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_27
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 218
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb4a4457a89330420800000000000000
+      internalID: 2594981077131240635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_28
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 218
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c3030202e2a1690800000000000000
+      internalID: -7630735903112020910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_29
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 189
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a3b58fcf59c12e80800000000000000
+      internalID: -8205055632751610971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_30
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 189
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8fbf5404a0622730800000000000000
+      internalID: 3972844078858485645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_31
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 160
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5feb1875409610ea0800000000000000
+      internalID: -5908325768764473611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_32
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 160
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a5006c54123c5a0800000000000000
+      internalID: -6502316853434492400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_33
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 133
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cb129eb9167a900800000000000000
+      internalID: 695631989711158320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_34
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 133
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86a7b5eed0928d590800000000000000
+      internalID: -7649318827278501272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_35
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 107
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 126fb096a1c381cb0800000000000000
+      internalID: -4893094911008836063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_36
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 107
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb6def705b4384ad0800000000000000
+      internalID: -2717864422990227778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_37
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 84
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6925d635d4fd1c220800000000000000
+      internalID: 2504528390999855766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_38
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 84
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f6d6f1bd38c10180800000000000000
+      internalID: -9150812800535832848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_39
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 64
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b126cb46a72893b0800000000000000
+      internalID: -5505606949271101002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_40
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 64
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72a286c09f3e34640800000000000000
+      internalID: 5063141064889084455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_41
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 46
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e44ab985ba717a080800000000000000
+      internalID: -9176339691050654642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_42
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 31
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c235aa5e5d45980800000000000000
+      internalID: -8550974610087924587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_43
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 31
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11fd075132d075530800000000000000
+      internalID: 3843555251318742801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_44
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 46
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e6d74de0081ef020800000000000000
+      internalID: 2377364045558175461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_45
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 20
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ba2eeb7d25781200800000000000000
+      internalID: 150999425730095792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_46
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 13
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea7711b441facdb10800000000000000
+      internalID: 2007672035594041262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_47
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 9
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb45685438d6d4d0800000000000000
+      internalID: -3110060773319816227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_48
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 9
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1032d66d1d3f838a0800000000000000
+      internalID: -6325037594070670591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_49
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 13
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1f1b073301f40750800000000000000
+      internalID: 6270401577317244703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CircleDay_50
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 20
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03e880d962e7a1a60800000000000000
+      internalID: 7645562021723278896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CircleDay_0: 3623777561902166171
+      CircleDay_1: 4823461642328985092
+      CircleDay_10: 4655888592415954607
+      CircleDay_11: 4364079274621715328
+      CircleDay_12: -6216982279060667326
+      CircleDay_13: 3516636258062849513
+      CircleDay_14: 6868802335554322053
+      CircleDay_15: -4085690554390252199
+      CircleDay_16: 815267431979124491
+      CircleDay_17: -3081158218600248087
+      CircleDay_18: 8948961292039036420
+      CircleDay_19: -6138958696299913501
+      CircleDay_2: 5361678083212165873
+      CircleDay_20: 4835014254052606729
+      CircleDay_21: -2320517731231581968
+      CircleDay_22: 179907123294710182
+      CircleDay_23: -6169549117695519486
+      CircleDay_24: 2910110768711009452
+      CircleDay_25: -6639364753767801177
+      CircleDay_26: -3641450690389182534
+      CircleDay_27: 2594981077131240635
+      CircleDay_28: -7630735903112020910
+      CircleDay_29: -8205055632751610971
+      CircleDay_3: -8105078830116651887
+      CircleDay_30: 3972844078858485645
+      CircleDay_31: -5908325768764473611
+      CircleDay_32: -6502316853434492400
+      CircleDay_33: 695631989711158320
+      CircleDay_34: -7649318827278501272
+      CircleDay_35: -4893094911008836063
+      CircleDay_36: -2717864422990227778
+      CircleDay_37: 2504528390999855766
+      CircleDay_38: -9150812800535832848
+      CircleDay_39: -5505606949271101002
+      CircleDay_4: 6908982830377961023
+      CircleDay_40: 5063141064889084455
+      CircleDay_41: -9176339691050654642
+      CircleDay_42: -8550974610087924587
+      CircleDay_43: 3843555251318742801
+      CircleDay_44: 2377364045558175461
+      CircleDay_45: 150999425730095792
+      CircleDay_46: 2007672035594041262
+      CircleDay_47: -3110060773319816227
+      CircleDay_48: -6325037594070670591
+      CircleDay_49: 6270401577317244703
+      CircleDay_5: -5917740892068871300
+      CircleDay_50: 7645562021723278896
+      CircleDay_6: -6499855550941765666
+      CircleDay_7: -7077272984190059373
+      CircleDay_8: 4457817375782713213
+      CircleDay_9: 6276912132821403360
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
