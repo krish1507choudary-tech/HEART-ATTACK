@@ -227,7 +227,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &90008960
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5326,14 +5326,13 @@ GameObject:
   - component: {fileID: 984641467}
   - component: {fileID: 984641466}
   - component: {fileID: 984641465}
-  - component: {fileID: 984641468}
   m_Layer: 5
   m_Name: DamageFlash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &984641465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5392,19 +5391,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &984641468
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984641464}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31a19414c41e5ae4aae2af33fee712f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
-  m_ShowMaskGraphic: 1
 --- !u!1 &995113358
 GameObject:
   m_ObjectHideFlags: 0
@@ -6381,8 +6367,8 @@ MonoBehaviour:
   enemyPrefab: {fileID: 3163190268088449840, guid: 89a3145ff41f6c343aac1a2ef7c3cb3e, type: 3}
   spawnInterval: 2
   spawnDistance: 1
-  minimumSpawnInterval: 0.2
-  difficultyIncrease: 0.02
+  minimumSpawnInterval: 1.63
+  difficultyIncrease: 0.3
 --- !u!4 &1593106647
 Transform:
   m_ObjectHideFlags: 0
@@ -11286,7 +11272,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!331 &2024604806
 SpriteMask:
   m_ObjectHideFlags: 0
