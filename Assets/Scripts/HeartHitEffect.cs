@@ -16,8 +16,17 @@ public class HeartHitEffect : MonoBehaviour
     public Color flashColor = new Color(1f, 0.2f, 0.5f, 0.45f);
     public float screenFlashDuration = 0.15f;
 
+    [Header("Lives")]
+    public SpriteRenderer[] lifeHearts;
+    public Sprite whiteLifeSprite;
+
+    [Header("Game Over")]
+    public GameObject gameOverPanel;
+
     private Sprite originalSprite;
     private Coroutine hitRoutine;
+    private int remainingLives;
+    private bool gameOver = false;
 
     void Awake()
     {
@@ -29,15 +38,61 @@ public class HeartHitEffect : MonoBehaviour
 
         if (heartRenderer != null)
             originalSprite = heartRenderer.sprite;
+
+        remainingLives = lifeHearts.Length;
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
     }
 
     public void PlayHitEffect()
     {
+        if (gameOver)
+            return;
+
+        LoseLife();
+
         if (hitRoutine != null)
             StopCoroutine(hitRoutine);
 
         hitRoutine = StartCoroutine(HitEffect());
     }
+
+
+    void LoseLife()
+    {
+        if (remainingLives <= 0)
+            return;
+
+        remainingLives--;
+
+        if (remainingLives < lifeHearts.Length)
+        {
+            SpriteRenderer lifeHeart = lifeHearts[remainingLives];
+
+            if (lifeHeart != null)
+            {
+                // Stop animation from overriding the white sprite
+                Animator lifeAnimator =
+                    lifeHeart.GetComponent<Animator>();
+
+                if (lifeAnimator != null)
+                    lifeAnimator.enabled = false;
+
+                if (whiteLifeSprite != null)
+                {
+                    lifeHeart.sprite = whiteLifeSprite;
+                }
+                else
+                {
+                    Debug.LogError("White Life Sprite is not assigned!");
+                }
+            }
+        }
+
+        Debug.Log("Lives remaining: " + remainingLives);
+    }
+
 
     IEnumerator HitEffect()
     {
@@ -76,5 +131,20 @@ public class HeartHitEffect : MonoBehaviour
         }
 
         hitRoutine = null;
+
+        if (remainingLives <= 0)
+            GameOver();
+    }
+
+    void GameOver()
+    {
+        gameOver = true;
+
+        Debug.Log("GAME OVER!");
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        Time.timeScale = 0f;
     }
 }

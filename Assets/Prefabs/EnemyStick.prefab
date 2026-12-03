@@ -151,6 +151,9 @@ MonoBehaviour:
   heartHitSound: {fileID: 8300000, guid: 95a26f1a225d65a468b973d171e132f3, type: 3}
   wandHitParticles: {fileID: 2631325192682226774, guid: 75c4fcd6d0b327249b0459614f9db90d, type: 3}
   heartHitParticles: {fileID: 2631325192682226774, guid: fab0580d0c53a72468d0d64698c3cea2, type: 3}
+  scorePopupPrefab: {fileID: 5533999713733576344, guid: e2edb5f2f2915cd49a079b4ff0c8c8ae, type: 3}
+  plus10Sprite: {fileID: 21300000, guid: 9a175c7f57dcfa540985bced984f0053, type: 3}
+  plus20Sprite: {fileID: 21300000, guid: 1b25fc3909fb2ce429bcabf266e5dc83, type: 3}
 --- !u!60 &3829311824837465374
 PolygonCollider2D:
   m_ObjectHideFlags: 0

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4157541a765da744781fe0a8feb40e05
+guid: 1beb9763dcedc674386c2a1436b06e3b
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: PLAY Hover Sprite
+  - name: Quti Normal
     originalName: 
-    pivot: {x: 0.5, y: -0.13333334}
+    pivot: {x: 0.5, y: -0.0625}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,8 +138,8 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 72
-      height: 15
-    spriteID: 7e053d308442b5649b55af89a371bcc3
+      height: 16
+    spriteID: 665b47292e5f12640877a3e8589e9ca7
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -153,25 +153,25 @@ ScriptedImporter:
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 478217071
+      value0: 2521669954
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: PLAY Hover Sprite
+    name: Quti Normal
     layerFlags: 0
     layerType: 0
     blendMode: 0
     cells:
-    - name: PLAY Hover Sprite
+    - name: Quti Normal
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
         x: 0
-        y: 2
+        y: 1
         width: 72
-        height: 15
-      spriteId: 7e053d308442b5649b55af89a371bcc3
+        height: 16
+      spriteId: 665b47292e5f12640877a3e8589e9ca7
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
