@@ -27,6 +27,8 @@ public class HeartHitEffect : MonoBehaviour
     private Coroutine hitRoutine;
     private int remainingLives;
     private bool gameOver = false;
+    private int lastSoundFrame = -1;
+    public int RemainingLives => remainingLives;
 
     void Awake()
     {
@@ -49,6 +51,13 @@ public class HeartHitEffect : MonoBehaviour
     {
         if (gameOver)
             return;
+
+        // A Black Heart removes two lives in one frame; play one impact sound.
+        if (lastSoundFrame != Time.frameCount)
+        {
+            PrototypeAudio.Play(PrototypeAudio.Cue.Hit);
+            lastSoundFrame = Time.frameCount;
+        }
 
         LoseLife();
 
@@ -139,6 +148,7 @@ public class HeartHitEffect : MonoBehaviour
     void GameOver()
     {
         gameOver = true;
+        PrototypeAudio.Play(PrototypeAudio.Cue.Over);
 
         Debug.Log("GAME OVER!");
 

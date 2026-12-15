@@ -1,6 +1,5 @@
-
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
@@ -8,6 +7,9 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Enemy")]
     public GameObject enemyPrefab;
+
+    [Header("Heart Unlock")]
+    [SerializeField] private HeartUnlockManager heartUnlockManager;
 
     [Header("Difficulty")]
     public float minimumSpeed = 2f;
@@ -22,13 +24,11 @@ public class EnemySpawner : MonoBehaviour
     public float thirdDirectionAfter = 60f;
     public float fourthDirectionAfter = 90f;
 
-    // Fixed Spawn Settings
+    private const int POINTS_BEFORE_UNLOCK = 10;
     private const float SPAWN_INTERVAL = 0.7f;
     private const float MINIMUM_SPAWN_INTERVAL = 0.2f;
     private const float SPAWN_INTERVAL_DECREASE = 0.005f;
     private const float SPAWN_DISTANCE = 1.5f;
-
-    // Object Pool Settings
     private const int INITIAL_POOL_SIZE = 20;
     private const int MAX_POOL_SIZE = 100;
 
@@ -37,22 +37,24 @@ public class EnemySpawner : MonoBehaviour
     private float elapsedTime;
     private float currentSpawnInterval;
 
-    private Queue<GameObject> inactiveEnemies =
+    private readonly Queue<GameObject> inactiveEnemies =
         new Queue<GameObject>();
 
-    private int totalCreated = 0;
+    private int totalCreated;
 
-    void Awake()
+    private void Awake()
     {
         Instance = this;
     }
 
-    void Start()
+    private void Start()
     {
         mainCamera = Camera.main;
-
         currentSpawnInterval = SPAWN_INTERVAL;
         timer = currentSpawnInterval;
+
+        if (enemyPrefab == null)
+            return;
 
         for (int i = 0; i < INITIAL_POOL_SIZE; i++)
         {
@@ -60,7 +62,7 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    void Update()
+    private void Update()
     {
         if (enemyPrefab == null || mainCamera == null)
             return;
@@ -82,7 +84,31 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    float GetCurrentSpeed()
+    private bool CanSpawnEnemy()
+    {
+        if (heartUnlockManager == null || ScoreManager.Instance == null)
+            return true;
+
+        if (heartUnlockManager.BeamPhaseActive)
+            return false;
+
+        if (heartUnlockManager.BeamPhaseCompleted)
+            return true;
+
+        int score = ScoreManager.Instance.CurrentScore;
+        int unlockScore = heartUnlockManager.unlockScore;
+
+        if (score >= unlockScore)
+            return false;
+
+        if (score < unlockScore - POINTS_BEFORE_UNLOCK)
+            return true;
+
+        // Checked-out sticks can still earn the remaining points.
+        return inactiveEnemies.Count == totalCreated;
+    }
+
+    private float GetCurrentSpeed()
     {
         if (elapsedTime >= highSpeedAfter)
             return highSpeed;
@@ -93,7 +119,7 @@ public class EnemySpawner : MonoBehaviour
         return minimumSpeed;
     }
 
-    int GetAvailableDirections()
+    private int GetAvailableDirections()
     {
         if (elapsedTime >= fourthDirectionAfter)
             return 4;
@@ -107,7 +133,7 @@ public class EnemySpawner : MonoBehaviour
         return 1;
     }
 
-    void CreateEnemy()
+    private void CreateEnemy()
     {
         if (totalCreated >= MAX_POOL_SIZE)
             return;
@@ -125,6 +151,9 @@ public class EnemySpawner : MonoBehaviour
 
     public GameObject GetEnemy(Vector2 position)
     {
+        if (enemyPrefab == null || !CanSpawnEnemy())
+            return null;
+
         if (inactiveEnemies.Count == 0)
             CreateEnemy();
 
@@ -136,8 +165,7 @@ public class EnemySpawner : MonoBehaviour
         enemy.transform.position = position;
         enemy.transform.rotation = Quaternion.identity;
 
-        EnemyMovement movement =
-            enemy.GetComponent<EnemyMovement>();
+        EnemyMovement movement = enemy.GetComponent<EnemyMovement>();
 
         if (movement != null)
             movement.moveSpeed = GetCurrentSpeed();
@@ -156,25 +184,22 @@ public class EnemySpawner : MonoBehaviour
         inactiveEnemies.Enqueue(enemy);
     }
 
-    void SpawnEnemy()
+    private void SpawnEnemy()
     {
         float zDistance = -mainCamera.transform.position.z;
 
-        Vector3 bottomLeft =
-            mainCamera.ViewportToWorldPoint(
-                new Vector3(0, 0, zDistance)
-            );
+        Vector3 bottomLeft = mainCamera.ViewportToWorldPoint(
+            new Vector3(0, 0, zDistance)
+        );
 
-        Vector3 topRight =
-            mainCamera.ViewportToWorldPoint(
-                new Vector3(1, 1, zDistance)
-            );
+        Vector3 topRight = mainCamera.ViewportToWorldPoint(
+            new Vector3(1, 1, zDistance)
+        );
 
         float x = Random.Range(bottomLeft.x, topRight.x);
         float y = Random.Range(bottomLeft.y, topRight.y);
 
         Vector2 spawnPosition;
-
         int side = Random.Range(0, GetAvailableDirections());
 
         switch (side)

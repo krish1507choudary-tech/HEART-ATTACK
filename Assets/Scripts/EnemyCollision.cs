@@ -41,12 +41,7 @@ public class EnemyCollision : MonoBehaviour
 
             ShowScorePopup(plus10Sprite, hitPoint);
 
-            if (wandHitSound != null)
-            {
-                AudioSource.PlayClipAtPoint(
-                    wandHitSound, hitPoint
-                );
-            }
+            PrototypeAudio.Play(PrototypeAudio.Cue.Block);
 
             PlayParticlesAt(wandHitParticles, hitPoint);
 
@@ -66,12 +61,7 @@ public class EnemyCollision : MonoBehaviour
 
             ShowScorePopup(plus20Sprite, hitPoint);
 
-            if (wandHitSound != null)
-            {
-                AudioSource.PlayClipAtPoint(
-                    wandHitSound, hitPoint
-                );
-            }
+            PrototypeAudio.Play(PrototypeAudio.Cue.Shield);
 
             PlayParticlesAt(wandHitParticles, hitPoint);
 
@@ -85,13 +75,6 @@ public class EnemyCollision : MonoBehaviour
 
             Vector2 hitPoint =
                 other.ClosestPoint(transform.position);
-
-            if (heartHitSound != null)
-            {
-                AudioSource.PlayClipAtPoint(
-                    heartHitSound, hitPoint
-                );
-            }
 
             PlayParticlesAt(heartHitParticles, hitPoint);
 

@@ -27,6 +27,8 @@ public class BlackHeartCollision : MonoBehaviour
         {
             canHitWand = false;
             wandHits++;
+            PrototypeAudio.Play(wandHits == 1
+                ? PrototypeAudio.Cue.Bounce : PrototypeAudio.Cue.Block);
 
             PlayHitEffects(other);
 
@@ -51,6 +53,7 @@ public class BlackHeartCollision : MonoBehaviour
         // SHIELD HIT
         else if (other.CompareTag("Shield"))
         {
+            PrototypeAudio.Play(PrototypeAudio.Cue.Shield);
             PlayHitEffects(other);
             GiveScore();
 
@@ -92,9 +95,6 @@ public class BlackHeartCollision : MonoBehaviour
     {
         Vector2 hitPoint =
             other.ClosestPoint(transform.position);
-
-        if (hitSound != null)
-            AudioSource.PlayClipAtPoint(hitSound, hitPoint);
 
         if (hitParticles != null)
         {

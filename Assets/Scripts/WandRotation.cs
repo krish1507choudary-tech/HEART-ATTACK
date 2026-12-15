@@ -33,6 +33,10 @@ public class WandRotation : MonoBehaviour
 
     void OnApplicationFocus(bool hasFocus)
     {
+        // Inactive wand defense leaves cursor handling to the phase controller.
+        if (!isActiveAndEnabled)
+            return;
+
         if (hasFocus)
         {
             Cursor.visible = false;
