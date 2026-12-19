@@ -12,8 +12,8 @@ public class HeartfirePhaseEditor : Editor
         if (Application.isPlaying) return;
         HeartfirePhase phase = (HeartfirePhase)target;
         EditorGUILayout.Space();
-        EditorGUILayout.HelpBox("Move the saved route points to change automatic movement. " +
-            "The player only fires; the gun aims automatically. Preview shows the saved gun and Black Hearts.", MessageType.Info);
+        EditorGUILayout.HelpBox("The mouse moves the heart inside the saved play bounds. " +
+            "The gun rotates and aims automatically. Preview shows the saved gun and Black Hearts.", MessageType.Info);
         if (GUILayout.Button("Show Shooting Phase Preview")) Preview(phase, true);
         if (GUILayout.Button("Hide Shooting Phase Preview")) Preview(phase, false);
     }

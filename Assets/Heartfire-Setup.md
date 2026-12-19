@@ -1,19 +1,21 @@
-# Heartfire - automatic movement and shooting
+# Heartfire - player movement and automatic gun
 
 The gameplay order is now:
-wand defense -> beam dodge -> Heartstrings -> Heartfire -> stationary wand defense.
+wand defense -> beam dodge -> Heartstrings -> Heartfire -> Heartstorm
+-> stationary wand defense.
 
-In Heartfire, the heart first returns to its home point, then moves automatically
-through Top, Right, Bottom and Left. The gun automatically aims at the nearest
-active Black Heart. Hold Space or the left mouse button to fire. Mouse position
-and movement keys do not steer the heart. The cursor remains hidden.
+In Heartfire, the heart first returns to its home point, then follows the mouse
+inside the saved play bounds. The gun automatically aims at the nearest active
+Black Heart and spins when there is no target. Hold Space or the left mouse button
+to fire. Mouse movement controls the heart, while the gun's rotation remains
+automatic. The cursor remains hidden.
 
 Select **Heartfire Phase** in Main Scene. Its Inspector has preview buttons and
 all references, timings, speeds, scoring and firing settings.
 
-- **Automatic Route** contains Home, Top, Right, Bottom and Left points. Move
-  these by hand to change the route. The route array defines the travel order.
-  Select the phase controller to see the route and arena bounds as editor gizmos.
+- **Automatic Route** retains the old route markers for editing/history. They no
+  longer move the heart. Home is used for the entrance transition. The two Play
+  Bounds objects define the movement area; select the controller to see those bounds.
 - **Shooting Arena / Automatic Gun Pivot** contains the gun, muzzle spawn point
   and muzzle flash. These are saved objects with editable sprites and transforms.
 - **Shooting Arena / Black Heart Enemy Positions** contains four enemies using
@@ -28,8 +30,8 @@ all references, timings, speeds, scoring and firing settings.
 
 Each Black Heart takes four hits and gives 20 points. Shooting an incoming
 projectile down gives 5 points. Incoming shots remove one life, with a short
-grace period between hits. The shooting phase lasts 18 seconds; surviving returns
-the heart home and restores the wand, shield and normal enemy spawning.
+grace period between hits. The shooting phase lasts 18 seconds, then Heartstorm
+begins. After Heartstorm, normal wand defense resumes.
 
 The arena, enemies, route, gun, bullet pools and UI are saved in Main Scene.
 The scripts move, reuse or toggle them; no replacement arena is built at runtime.

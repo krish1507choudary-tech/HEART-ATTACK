@@ -46,6 +46,9 @@ public class HeartUnlockManager : MonoBehaviour
     [Header("After Heartstrings - Automatic Shooter")]
     [SerializeField] private HeartfirePhase heartfirePhase;
 
+    [Header("After Heartfire - Cannon Encounter")]
+    [SerializeField] private HeartstormPhase heartstormPhase;
+
     public bool BeamPhaseActive { get; private set; }
     public bool BeamPhaseCompleted { get; private set; }
 
@@ -250,6 +253,9 @@ public class HeartUnlockManager : MonoBehaviour
             if (heartMouseControl != null) heartMouseControl.enabled = false;
             yield return heartfirePhase.Play();
         }
+
+        if (HeartAlive() && heartstormPhase != null && heartstormPhase.isActiveAndEnabled)
+            yield return heartstormPhase.Play();
 
         if (HeartAlive())
             RestoreDefense();

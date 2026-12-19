@@ -153,7 +153,13 @@ public class HeartHitEffect : MonoBehaviour
         Debug.Log("GAME OVER!");
 
         if (gameOverPanel != null)
+        {
             gameOverPanel.SetActive(true);
+            GameOverPresentation presentation = gameOverPanel.GetComponent<GameOverPresentation>();
+            if (presentation != null)
+                presentation.Show(ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore : 0,
+                    Time.timeSinceLevelLoad);
+        }
 
         Time.timeScale = 0f;
     }

@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-/// <summary>Automatic movement and aiming; the player's only action is firing.</summary>
+/// <summary>Mouse-controlled heart movement with automatic gun rotation and aiming.</summary>
 public class HeartfirePhase : MonoBehaviour
 {
     [Header("Saved Scene Objects")]
@@ -10,7 +10,7 @@ public class HeartfirePhase : MonoBehaviour
     public HeartHitEffect heartHealth;
     public HeartMouseControl mouseMovement;
     public Transform homePoint;
-    [Tooltip("Automatic route, starting with Top, then Right, Bottom and Left.")]
+    [Tooltip("Legacy route markers; no longer used to move the heart.")]
     public Transform[] route;
     public GameObject arena;
     public GameObject instructions;
@@ -25,10 +25,12 @@ public class HeartfirePhase : MonoBehaviour
     public HeartfireProjectile[] playerBullets;
     public HeartfireProjectile[] enemyBullets;
 
-    [Header("Automatic Movement")]
-    [Min(0.1f)] public float moveSpeed = 2.6f;
+    [Header("Player Movement and Automatic Gun")]
+    [Min(0.1f)] public float moveSpeed = 8f;
+    [Min(0f)] public float movementPadding = 0.5f;
     [Min(0.1f)] public float entranceDuration = 0.6f;
     [Min(1f)] public float aimSpeed = 540f;
+    public float idleGunRotationSpeed = 90f;
 
     [Header("Shooting - Hold Space or Left Mouse")]
     [Min(0.05f)] public float shotInterval = 0.18f;
@@ -47,7 +49,7 @@ public class HeartfirePhase : MonoBehaviour
         boundsMax.position.x, boundsMax.position.y);
 
     private HeartTrail trail;
-    private int routeIndex;
+    private Camera gameplayCamera;
     private int defeated;
     private float remaining;
     private float fireTimer;
@@ -58,6 +60,7 @@ public class HeartfirePhase : MonoBehaviour
 
     private void Awake()
     {
+        gameplayCamera = Camera.main;
         if (arena != null) arena.SetActive(false);
         if (instructions != null) instructions.SetActive(false);
     }
@@ -66,7 +69,7 @@ public class HeartfirePhase : MonoBehaviour
     {
         if (!Configured())
         {
-            Debug.LogError("Heartfire: assign the saved heart, route, gun, enemies and bullet pools.", this);
+            Debug.LogError("Heartfire: assign the saved heart, bounds, gun, enemies and bullet pools.", this);
             yield break;
         }
         if (mouseMovement != null) mouseMovement.enabled = false;
@@ -74,7 +77,6 @@ public class HeartfirePhase : MonoBehaviour
         combatStarted = false;
         remaining = duration;
         defeated = 0;
-        routeIndex = 0;
         fireTimer = 0f;
         flashTimer = 0f;
         damageTimer = 0f;
@@ -122,10 +124,9 @@ public class HeartfirePhase : MonoBehaviour
     {
         if (heart == null || heartHealth == null || homePoint == null || arena == null ||
             gunPivot == null || muzzle == null || gunSprite == null || muzzleFlash == null ||
-            boundsMin == null || boundsMax == null || route == null || route.Length < 4 ||
+            boundsMin == null || boundsMax == null || gameplayCamera == null ||
             enemies == null || enemies.Length == 0 || playerBullets == null || playerBullets.Length == 0 ||
             enemyBullets == null || enemyBullets.Length == 0) return false;
-        foreach (Transform point in route) if (point == null) return false;
         foreach (HeartfireEnemy enemy in enemies) if (enemy == null) return false;
         foreach (HeartfireProjectile bullet in playerBullets) if (bullet == null) return false;
         foreach (HeartfireProjectile bullet in enemyBullets) if (bullet == null) return false;
@@ -140,13 +141,17 @@ public class HeartfirePhase : MonoBehaviour
         fireTimer = Mathf.Max(0f, fireTimer - dt);
         flashTimer = Mathf.Max(0f, flashTimer - dt);
 
-        Vector3 destination = route[routeIndex].position;
-        heart.position = Vector3.MoveTowards(heart.position, destination, moveSpeed * dt);
-        if ((heart.position - destination).sqrMagnitude < 0.0001f)
-            routeIndex = (routeIndex + 1) % route.Length;
+        Vector3 pointer = gameplayCamera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x,
+            Input.mousePosition.y, gameplayCamera.WorldToScreenPoint(heart.position).z));
+        Rect area = PlayBounds;
+        float padding = Mathf.Min(movementPadding, Mathf.Min(area.width, area.height) * 0.45f);
+        pointer.x = Mathf.Clamp(pointer.x, area.xMin + padding, area.xMax - padding);
+        pointer.y = Mathf.Clamp(pointer.y, area.yMin + padding, area.yMax - padding);
+        pointer.z = heart.position.z;
+        heart.position = Vector3.Lerp(heart.position, pointer, 1f - Mathf.Exp(-moveSpeed * dt));
         PositionGun(true);
 
-        // No mouse-position or movement-key input controls this phase.
+        // Movement does not aim the gun; it keeps tracking enemies automatically.
         if ((Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0)) && fireTimer <= 0f)
             FirePlayerBullet();
         muzzleFlash.enabled = flashTimer > 0f;
@@ -158,11 +163,14 @@ public class HeartfirePhase : MonoBehaviour
     {
         gunPivot.position = heart.position;
         HeartfireEnemy target = NearestEnemy();
-        Vector2 direction = target != null
-            ? (Vector2)(target.transform.position - heart.position)
-            : (Vector2)(route[routeIndex].position - heart.position);
-        if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        float angle;
+        if (target != null)
+        {
+            Vector2 direction = target.transform.position - heart.position;
+            if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
+            angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        }
+        else angle = smooth ? gunPivot.eulerAngles.z + idleGunRotationSpeed * Time.deltaTime : 90f;
         float rotation = smooth ? Mathf.MoveTowardsAngle(gunPivot.eulerAngles.z, angle,
             aimSpeed * Time.deltaTime) : angle;
         gunPivot.rotation = Quaternion.Euler(0f, 0f, rotation);
@@ -282,17 +290,6 @@ public class HeartfirePhase : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (homePoint == null || route == null || route.Length == 0) return;
-        Gizmos.color = new Color(1f, 0.5f, 0.76f, 0.8f);
-        Vector3 previous = homePoint.position;
-        foreach (Transform point in route)
-        {
-            if (point == null) continue;
-            Gizmos.DrawLine(previous, point.position);
-            Gizmos.DrawWireSphere(point.position, 0.12f);
-            previous = point.position;
-        }
-        if (route[0] != null) Gizmos.DrawLine(previous, route[0].position);
         if (boundsMin != null && boundsMax != null)
         {
             Gizmos.color = new Color(0.7f, 1f, 0.9f, 0.4f);
