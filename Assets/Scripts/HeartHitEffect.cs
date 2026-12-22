@@ -24,6 +24,7 @@ public class HeartHitEffect : MonoBehaviour
     public GameObject gameOverPanel;
 
     private Sprite originalSprite;
+    private Sprite[] fullLifeSprites;
     private Coroutine hitRoutine;
     private int remainingLives;
     private bool gameOver = false;
@@ -42,9 +43,23 @@ public class HeartHitEffect : MonoBehaviour
             originalSprite = heartRenderer.sprite;
 
         remainingLives = lifeHearts.Length;
+        fullLifeSprites = new Sprite[lifeHearts.Length];
+        for (int i = 0; i < lifeHearts.Length; i++)
+            if (lifeHearts[i] != null)
+                fullLifeSprites[i] = lifeHearts[i].sprite;
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
+    }
+
+    public void RestoreLife()
+    {
+        if (remainingLives <= 0 || remainingLives >= lifeHearts.Length) return;
+        SpriteRenderer lifeHeart = lifeHearts[remainingLives++];
+        if (lifeHeart == null) return;
+        lifeHeart.sprite = fullLifeSprites[remainingLives - 1];
+        Animator lifeAnimator = lifeHeart.GetComponent<Animator>();
+        if (lifeAnimator != null) lifeAnimator.enabled = true;
     }
 
     public void PlayHitEffect()
