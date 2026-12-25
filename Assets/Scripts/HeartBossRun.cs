@@ -143,6 +143,7 @@ public sealed class HeartBossRun : MonoBehaviour
 
         for (int i = 0; i < lineup.Length && heart.RemainingLives > 0; i++)
         {
+            yield return ShowBossIntro(lineup[i], i);
             yield return Fight(lineup[i], i);
             ResetPose();
             lineup[i].SelectWave(-1);
@@ -150,6 +151,124 @@ public sealed class HeartBossRun : MonoBehaviour
         }
         Finish();
     }
+
+    private GameObject introCanvas;
+
+    private static readonly string[] IntroLines =
+    {
+        "You want through? Move me.",
+        "One drop is all I need.",
+        "Try dancing to this rhythm.",
+        "How long can you hold your breath?",
+        "Let me hear your last beat."
+    };
+
+    private static readonly string[] IntroHints =
+    {
+        "Slip between the golden drops.",
+        "Watch for fragments from the sides.",
+        "Watch the timing change between shocks.",
+        "Collect the blue rings to catch your breath.",
+        "Save your dash for the crossing beams."
+    };
+
+    private void CloseBossIntro()
+    {
+        if (!introCanvas) return;
+        introCanvas.SetActive(false);
+        Destroy(introCanvas);
+        introCanvas = null;
+    }
+
+    private IEnumerator ShowBossIntro(HeartBoss entry, int index)
+    {
+        CloseBossIntro();
+        introCanvas = new GameObject("Boss introduction", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        var canvas = introCanvas.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32000;
+        var scaler = introCanvas.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1100, 680);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+
+        RectTransform Place(string label, float x, float y, float width, float height)
+        {
+            var rect = (RectTransform)new GameObject(label, typeof(RectTransform)).transform;
+            rect.SetParent(canvas.transform, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
+            return rect;
+        }
+
+        RectTransform Art(string label, Sprite sprite, Color color, float x, float y, float size)
+        {
+            var rect = Place(label, x, y, size, size);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return rect;
+        }
+
+        TextMeshProUGUI Caption(string label, string text, float y, float size, Color color)
+        {
+            var line = Place(label, 0, y, 1060, size * 2).gameObject.AddComponent<TextMeshProUGUI>();
+            line.font = bossName.font;
+            line.fontSize = size;
+            line.alignment = TextAlignmentOptions.Center;
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            line.raycastTarget = false;
+            line.color = color;
+            line.text = text;
+            return line;
+        }
+
+        try
+        {
+            var accent = Color.Lerp(entry.accent, Color.white, index == 2 ? .38f : .21f);
+            Color muted = new Color32(196, 177, 223, 255);
+            // Only the boss HUD is replaced. The arena, score and player lives stay visible.
+            hud.SetActive(false);
+            bossName.text = string.Empty;
+            Art("Halo", dimmer.sprite, new Color(accent.r, accent.g, accent.b, .22f), 0, 114, 310);
+            var ring = Art("Orbit", oxygenRing.sprite, new Color(1, 1, 1, .58f), 0, 114, 174);
+            var portrait = Art("Portrait", entry.artwork.sprite, Color.white, 0, 114, 140);
+            var image = portrait.GetComponent<Image>();
+            image.preserveAspect = true;
+            Caption("Encounter", $"BOSS  {index + 1:00} / {lineup.Length:00}", 16, 13, accent);
+            var title = Caption("Name", entry.displayName.ToUpperInvariant(), 213, 24, accent);
+            var line = Caption("Dialogue", IntroLines[index], 242, 15, Color.white);
+            Caption("Hint", IntroHints[index], 265, 12, muted);
+            var skip = Caption("Skip", "ENTER TO SKIP", 0, 12, muted).rectTransform;
+            skip.anchorMin = skip.anchorMax = new Vector2(.5f, 0);
+            skip.anchoredPosition = new Vector2(0, 18);
+            int shown = 0;
+            for (float time = 0; time < 3.8f && introCanvas && heart.RemainingLives > 0; time += Time.deltaTime)
+            {
+                var keyboard = Keyboard.current;
+                if (time > .1f && keyboard != null &&
+                    (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+                    break;
+                float reveal = Mathf.SmoothStep(0, 1, time * 1.7f);
+                portrait.localScale = Vector3.one * Mathf.Lerp(1.22f, 1f, reveal);
+                image.color = new Color(1, 1, 1, reveal);
+                ring.localRotation = Quaternion.Euler(0, 0, -7.45f * time);
+                title.rectTransform.anchoredPosition = new Vector2((1f - reveal) * 70, -213);
+                int count = Mathf.Clamp(Mathf.FloorToInt((time - .45f) * 25), 0, line.text.Length);
+                if (count / 2 > shown / 2) PlayDialogueBlip();
+                line.maxVisibleCharacters = shown = count;
+                yield return null;
+            }
+        }
+        finally
+        {
+            CloseBossIntro();
+            if (hud && isActiveAndEnabled) hud.SetActive(true);
+        }
+    }
+
 
     private IEnumerator Fight(HeartBoss entry, int index)
     {
@@ -1238,6 +1357,7 @@ public sealed class HeartBossRun : MonoBehaviour
 
     private void Finish()
     {
+        CloseBossIntro();
         CloseTaunt();
         ClearEffects();
         ResetPose();
