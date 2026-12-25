@@ -20,6 +20,11 @@ public class HeartHitEffect : MonoBehaviour
     public SpriteRenderer[] lifeHearts;
     public Sprite whiteLifeSprite;
 
+    [Tooltip("Active = 10 hearts. Inactive = unlimited hearts.")]
+    [SerializeField] private GameObject healthSwitch;
+    private const int HeartCount = 10;
+    private bool Unlimited => healthSwitch != null && !healthSwitch.activeSelf;
+
     [Header("Game Over")]
     public GameObject gameOverPanel;
 
@@ -42,6 +47,7 @@ public class HeartHitEffect : MonoBehaviour
         if (heartRenderer != null)
             originalSprite = heartRenderer.sprite;
 
+        if (healthSwitch != null) PrepareTenHearts();
         remainingLives = lifeHearts.Length;
         fullLifeSprites = new Sprite[lifeHearts.Length];
         for (int i = 0; i < lifeHearts.Length; i++)
@@ -50,6 +56,46 @@ public class HeartHitEffect : MonoBehaviour
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
+    }
+
+    private void PrepareTenHearts()
+    {
+        if (lifeHearts.Length < 2 || HeartCount <= lifeHearts.Length) return;
+        var template = lifeHearts[0];
+        var end = lifeHearts[lifeHearts.Length - 1];
+        if (template == null || end == null) return;
+
+        var icons = new SpriteRenderer[HeartCount];
+        System.Array.Copy(lifeHearts, icons, lifeHearts.Length);
+        Vector3 anchor = end.transform.position;
+        float spacing = Mathf.Abs(anchor.x - template.transform.position.x) / (lifeHearts.Length - 1);
+        spacing = Mathf.Max(spacing, template.bounds.size.x) * .66f;
+        for (int i = lifeHearts.Length; i < icons.Length; i++)
+        {
+            icons[i] = Instantiate(template, template.transform.parent);
+            icons[i].name = "Life Heart " + (i + 1);
+        }
+        for (int i = 0; i < icons.Length; i++)
+        {
+            if (icons[i] == null) continue;
+            int column = i % 5, row = i / 5;
+            icons[i].transform.position = anchor - new Vector3((4 - column) * spacing, row * spacing);
+            icons[i].transform.localScale *= .64f;
+        }
+        lifeHearts = icons;
+    }
+
+    private void Update()
+    {
+        // Switching to unlimited during play also refills any spent icons.
+        if (Unlimited && !gameOver && remainingLives > 0 && remainingLives < lifeHearts.Length)
+            RefillHearts();
+    }
+
+    private void RefillHearts()
+    {
+        while (remainingLives > 0 && remainingLives < lifeHearts.Length)
+            RestoreLife();
     }
 
     public void RestoreLife()
@@ -85,6 +131,7 @@ public class HeartHitEffect : MonoBehaviour
 
     void LoseLife()
     {
+        if (Unlimited) return;
         if (remainingLives <= 0)
             return;
 

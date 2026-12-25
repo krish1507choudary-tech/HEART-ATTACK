@@ -50,7 +50,7 @@ public class HeartUnlockManager : MonoBehaviour
     [SerializeField] private HeartstormPhase heartstormPhase;
 
     [Header("After Heartstorm - Boss Encounter")]
-    [SerializeField] private PuppeteerPhase puppeteerPhase;
+    [SerializeField] private HeartBossRun bossRun;
 
     public bool BeamPhaseActive { get; private set; }
     public bool BeamPhaseCompleted { get; private set; }
@@ -260,8 +260,8 @@ public class HeartUnlockManager : MonoBehaviour
         if (HeartAlive() && heartstormPhase != null && heartstormPhase.isActiveAndEnabled)
             yield return heartstormPhase.Play();
 
-        if (HeartAlive() && puppeteerPhase != null && puppeteerPhase.isActiveAndEnabled)
-            yield return puppeteerPhase.Play();
+        if (HeartAlive() && bossRun != null && bossRun.isActiveAndEnabled)
+            yield return bossRun.Play();
 
         if (HeartAlive())
             RestoreDefense();

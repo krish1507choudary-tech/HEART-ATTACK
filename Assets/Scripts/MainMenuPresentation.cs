@@ -18,20 +18,22 @@ public class MainMenuPresentation : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Confined;
+        ShowMenuCursor();
         if (menuCanvas != null) menuCanvas.alpha = 0f;
         StartCoroutine(RevealMenu());
         if (EventSystem.current != null && playButton != null)
             EventSystem.current.SetSelectedGameObject(playButton.gameObject);
     }
 
-    private void LateUpdate()
+    private void OnApplicationFocus(bool focused)
     {
-        if (!Application.isFocused) return;
-        Cursor.visible = false;
-        if (Cursor.lockState != CursorLockMode.Confined)
-            Cursor.lockState = CursorLockMode.Confined;
+        if (focused && isActiveAndEnabled) ShowMenuCursor();
+    }
+
+    private static void ShowMenuCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     private IEnumerator RevealMenu()

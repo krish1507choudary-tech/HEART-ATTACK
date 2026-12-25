@@ -19,7 +19,8 @@ public sealed class PuppeteerPhase : MonoBehaviour
         [NonSerialized] public bool armed, hit;
         [NonSerialized] public Color beamColor;
         [NonSerialized] public bool isBeam, showWarning;
-        [NonSerialized] public SpriteRenderer beamCore;
+        [NonSerialized] public SpriteRenderer cannon;
+        [NonSerialized] public Vector2? cannonOrigin;
     }
 
     [Header("Saved Scene Objects")]
@@ -38,10 +39,12 @@ public sealed class PuppeteerPhase : MonoBehaviour
     [SerializeField] private SpriteRenderer arenaFrame = null;
     [SerializeField] private CanvasGroup tauntPanel = null;
     [SerializeField] private TMP_Text tauntText = null;
+    [SerializeField] private TMP_Text tauntSecondLine = null;
     [SerializeField] private AudioClip impactSound = null;
+    [SerializeField] private SpriteRenderer openingCannonStyle = null;
 
     [Header("Encounter")]
-    [Min(4)] public int bossHealth = 200;
+    [Min(5)] public int bossHealth = 200;
     [Min(.05f)] public float shotInterval = .18f;
     [Min(1f)] public float shotSpeed = 19f;
     [Min(1f)] public float moveSpeed = 9f;
@@ -55,23 +58,24 @@ public sealed class PuppeteerPhase : MonoBehaviour
     [Min(0)] public int victoryPoints = 2000;
 
     private static readonly string[] Acts =
-        { "I · TANGLED HEARTS", "II · A LITTLE SNIP", "III · CENTER STAGE", "IV · FINAL CURTAIN" };
+        { "I · CROSSING FIRE", "II · TANGLED HEARTS", "III · A LITTLE SNIP", "IV · CENTER STAGE", "V · FINAL CURTAIN" };
     private const float BeamIgnition = .12f;
     private const float BeamFade = .18f;
     private const float CenterStageBeamDelay = .82f;
     private const float FinalCurtainBeamDelay = .96f;
-    private static readonly string[] ActTaunts =
+    private static readonly string[][] ActTaunts =
     {
-        "You brought a heart to a string fight?",
-        "All that dodging. Did you forget to shoot?",
-        "I drew you a line. You still walked into it?",
-        "Go on. Dash early. I'm counting on it."
+        new[] { "Look over there.\nNo, the other side.", "Let's see which way\nyou <color=#A51845>flinch</color>." },
+        new[] { "You brought a heart\nto a string fight?" },
+        new[] { "All that dodging.\nDid you forget to shoot?" },
+        new[] { "I'll draw you <color=#A51845>some lines</color>.\nLet's see if that helps." },
+        new[] { "You made it\nto the last act.", "Go on. <color=#A51845>Dash early.</color>\nI'm counting on it." }
     };
     private static readonly string[] HitTaunts =
     {
         "That was the rehearsal.",
-        "You dodged straight into it. Impressive.",
-        "Was that your plan, or did I improvise for you?"
+        "You dodged into it.\nImpressive.",
+        "Was that your plan,\nor did I improvise?"
     };
     private static readonly Color WarningStart = new Color(1f, .38f, .68f, .48f);
     private static readonly Color WarningEnd = new Color(1f, .86f, .96f, .92f);
@@ -81,13 +85,15 @@ public sealed class PuppeteerPhase : MonoBehaviour
     private Quaternion bossHomeRotation;
     private Vector3 bossHomeScale;
     private Sequence bossPose;
-    private Sequence tauntSequence;
+    private string[] tauntPages;
+    private int tauntPage, tauntGlyph;
+    private float tauntTimer, tauntHold;
+    private bool actIntro;
     private Tween framePulse, cameraShake;
     private Vector3 leftHome, rightHome, cameraHome;
     private Color frameHome;
     private AudioSource impactSource;
-    private Texture2D beamCoreTexture;
-    private Sprite beamCoreSprite;
+    private AudioClip dialogueBlip;
     private float nextHitTaunt;
     private int volley, hitTaunt;
     private bool hasBossHome;
@@ -120,8 +126,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
         cameraHome = gameplayCamera.transform.localPosition;
         hitTaunt = 0;
         nextHitTaunt = Time.time + 3f;
-        PrepareBeamCores(strings);
-        PrepareBeamCores(beams);
         hasBossHome = true;
         arena.SetActive(true);
         hud.SetActive(true);
@@ -133,10 +137,10 @@ public sealed class PuppeteerPhase : MonoBehaviour
         mouseActive = false;
         heading = Vector2.up;
         dash = cooldown = invulnerable = 0f;
-        health = Mathf.Max(4, bossHealth);
+        health = Mathf.Max(Acts.Length, bossHealth);
         int startingHealth = health;
         int act = 0;
-        float nextAttack = 1.8f, nextShot = 0f;
+        float nextAttack = .32f, nextShot = 0f;
         ShowAct(act);
 
         while (health > 0 && heart.RemainingLives > 0)
@@ -144,6 +148,13 @@ public sealed class PuppeteerPhase : MonoBehaviour
             float dt = Time.deltaTime;
             if (dt <= 0f) { yield return null; continue; }
             MoveHeart(dt, area);
+            TickTaunt(dt);
+            if (actIntro)
+            {
+                dashText.text = "Z / CLICK · ADVANCE TEXT";
+                yield return null;
+                continue;
+            }
             nextShot -= dt;
             if (nextShot <= 0f && FireHeld())
             {
@@ -156,14 +167,18 @@ public sealed class PuppeteerPhase : MonoBehaviour
             TickSlots(shots, dt, true);
             healthFill.fillAmount = Mathf.Clamp01((float)health / startingHealth);
             if (health <= 0) break;
-            int currentAct = Mathf.Min(3, (startingHealth - health) * 4 / startingHealth);
+            int currentAct = Mathf.Min(Acts.Length - 1, (startingHealth - health) * Acts.Length / startingHealth);
             if (currentAct != act)
             {
                 act = currentAct;
                 ClearAttacks();
+                ResetSlots(shots);
                 heart.RestoreLife();
                 ShowAct(act);
-                nextAttack = 1.8f;
+                nextAttack = .32f;
+                nextShot = 0f;
+                yield return null;
+                continue;
             }
 
             nextAttack -= dt;
@@ -177,6 +192,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
 
         ClearAttacks();
         ResetSlots(shots);
+        CloseTaunt();
         if (health <= 0)
         {
             if (ScoreManager.Instance != null) ScoreManager.Instance.AddScore(victoryPoints);
@@ -193,8 +209,8 @@ public sealed class PuppeteerPhase : MonoBehaviour
         volley = 0;
         actText.text = Acts[act];
         PrototypeAudio.Play(PrototypeAudio.Cue.Unlock);
-        PoseBoss(.14f, act == 3 ? -8f : -4f, new Vector2(.94f, 1.09f), .18f, .38f);
-        ShowTaunt(ActTaunts[act], 2.2f);
+        PoseBoss(.14f, act == Acts.Length - 1 ? -8f : -4f, new Vector2(.94f, 1.09f), .18f, .38f);
+        actIntro = ShowTaunt(ActTaunts[act], 1.04f);
     }
 
     private void PoseBoss(float lift, float tilt, Vector2 stretch, float snap, float settle)
@@ -222,22 +238,122 @@ public sealed class PuppeteerPhase : MonoBehaviour
         if (rightHand != null) bossPose.Join(rightHand.DOLocalMove(rightHome, settle).SetEase(Ease.OutQuart));
     }
 
-    private void ShowTaunt(string message, float hold)
+    private bool ShowTaunt(string[] pages, float hold)
     {
-        if (tauntPanel == null || tauntText == null) return;
-        tauntSequence?.Kill();
+        if (tauntPanel == null || tauntText == null || tauntSecondLine == null || pages.Length == 0) return false;
+        tauntPages = pages;
+        tauntPage = 0;
+        tauntHold = hold;
         tauntPanel.gameObject.SetActive(true);
-        tauntPanel.alpha = 0f;
-        tauntText.text = message;
+        tauntPanel.alpha = 1f;
+        BeginTauntPage();
+        return true;
+    }
+
+    private void BeginTauntPage()
+    {
+        tauntGlyph = 0;
+        tauntTimer = .05f;
+        string page = tauntPages[tauntPage];
+        int lineBreak = page.IndexOf('\n');
         tauntText.maxVisibleCharacters = 0;
-        tauntSequence = DOTween.Sequence().SetAutoKill(false);
-        tauntSequence.Append(tauntPanel.DOFade(1f, .095f));
-        tauntSequence.Join(DOTween.To(() => tauntText.maxVisibleCharacters,
-            count => tauntText.maxVisibleCharacters = count, message.Length, message.Length * .021f)
-            .SetEase(Ease.Linear));
-        tauntSequence.AppendInterval(hold);
-        tauntSequence.Append(tauntPanel.DOFade(0f, .22f));
-        tauntSequence.OnComplete(() => tauntPanel.gameObject.SetActive(false));
+        tauntSecondLine.maxVisibleCharacters = 0;
+        tauntText.text = lineBreak < 0 ? page : page.Substring(0, lineBreak);
+        tauntSecondLine.text = lineBreak < 0 ? string.Empty : page.Substring(lineBreak + 1);
+        tauntText.ForceMeshUpdate();
+        tauntSecondLine.ForceMeshUpdate();
+    }
+
+    private void TickTaunt(float dt)
+    {
+        if (tauntPages == null) return;
+        int firstCount = tauntText.textInfo.characterCount;
+        int secondCount = tauntSecondLine.textInfo.characterCount;
+        int count = firstCount + secondCount;
+        if (actIntro && ((Keyboard.current != null &&
+                (Keyboard.current.zKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame)) ||
+            (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)))
+        {
+            if (tauntGlyph < count)
+            {
+                tauntText.maxVisibleCharacters = firstCount;
+                tauntSecondLine.maxVisibleCharacters = secondCount;
+                tauntGlyph = count;
+                tauntTimer = tauntHold;
+                return;
+            }
+            tauntTimer = 0f;
+        }
+        tauntTimer -= dt;
+        while (tauntTimer <= 0f)
+        {
+            if (tauntGlyph >= count)
+            {
+                if (++tauntPage < tauntPages.Length) BeginTauntPage();
+                else CloseTaunt();
+                return;
+            }
+
+            bool firstLine = tauntGlyph < firstCount;
+            TMP_Text line = firstLine ? tauntText : tauntSecondLine;
+            int index = firstLine ? tauntGlyph : tauntGlyph - firstCount;
+            char glyph = line.textInfo.characterInfo[index].character;
+            line.maxVisibleCharacters = index + 1;
+            tauntGlyph++;
+            if (char.IsLetterOrDigit(glyph) && (tauntGlyph & 1) == 1) PlayDialogueBlip();
+            tauntTimer += tauntGlyph == count ? tauntHold : glyph switch
+            {
+                '.' or '?' or '!' => .15f,
+                ',' => .085f,
+                _ when tauntGlyph == firstCount => .15f,
+                ' ' => .012f,
+                _ => .032f
+            };
+        }
+    }
+
+    private void PlayDialogueBlip()
+    {
+        if (dialogueBlip == null)
+        {
+            const int rate = 24000, length = 720;
+            var samples = new float[length];
+            for (int i = 0; i < length; i++)
+            {
+                float progress = i / (float)length;
+                samples[i] = Mathf.Sin(i * (.16f + progress * .014f)) * Mathf.Sin(progress * Mathf.PI);
+            }
+            dialogueBlip = AudioClip.Create("Puppeteer dialogue blip", length, 1, rate, false);
+            dialogueBlip.SetData(samples, 0);
+        }
+        GetImpactSource().PlayOneShot(dialogueBlip, .095f);
+    }
+
+    private AudioSource GetImpactSource()
+    {
+        if (impactSource == null)
+        {
+            impactSource = gameObject.AddComponent<AudioSource>();
+            impactSource.playOnAwake = false;
+        }
+        return impactSource;
+    }
+
+    private void CloseTaunt()
+    {
+        tauntPages = null;
+        actIntro = false;
+        if (tauntText != null)
+        {
+            tauntText.maxVisibleCharacters = 0;
+            tauntText.text = string.Empty;
+        }
+        if (tauntSecondLine != null)
+        {
+            tauntSecondLine.maxVisibleCharacters = 0;
+            tauntSecondLine.text = string.Empty;
+        }
+        if (tauntPanel != null) tauntPanel.gameObject.SetActive(false);
     }
 
     private void PlayBeamImpact(bool heavy)
@@ -245,12 +361,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
         PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
         if (impactSound != null)
         {
-            if (impactSource == null)
-            {
-                impactSource = gameObject.AddComponent<AudioSource>();
-                impactSource.playOnAwake = false;
-            }
-            impactSource.PlayOneShot(impactSound, heavy ? .57f : .34f);
+            GetImpactSource().PlayOneShot(impactSound, heavy ? .57f : .34f);
         }
         if (arenaFrame != null)
         {
@@ -337,6 +448,17 @@ public sealed class PuppeteerPhase : MonoBehaviour
         switch (act)
         {
             case 0:
+                PoseBoss(.12f, -5f * sweep, new Vector2(1.06f, .94f), .19f, .37f);
+                float xOffset = area.width * .21f * sweep;
+                float nearSide = sweep > 0 ? left - .14f : right + .14f;
+                float farSide = sweep > 0 ? right + .14f : left - .14f;
+                LaunchOpeningCannon(area, new Vector2(area.center.x + xOffset, top + .16f), target, .64f);
+                LaunchOpeningCannon(area, new Vector2(nearSide, Mathf.Lerp(bottom, top, .33f)),
+                    target + Vector2.up * .36f, 1.12f);
+                LaunchOpeningCannon(area, new Vector2(farSide, Mathf.Lerp(bottom, top, .76f)),
+                    target + Vector2.down * .48f, 1.59f);
+                return 2.8f;
+            case 1:
                 PoseBoss(.10f, -5f, new Vector2(1.07f, .93f), .08f, .32f);
                 PlayBeamImpact(false);
                 int safeLane = Random.Range(0, 6);
@@ -347,7 +469,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
                         Begin(strings, new Vector2(x, top), new Vector2(x, bottom), 0f, .61f, .4f);
                 }
                 return 1.86f;
-            case 1:
+            case 2:
                 PoseBoss(-.08f, 9f, new Vector2(.94f, 1.06f), .12f, .38f);
                 float y = Mathf.Lerp(bottom, top, Random.Range(.15f, .85f));
                 Launch(blackHearts, new Vector2(left, y), new Vector2(right, y), 5f, .85f, .48f);
@@ -355,7 +477,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
                 Launch(blackHearts, new Vector2(right, y), new Vector2(left, y), 5f, .85f, .48f);
                 for (int i = -1; i <= 1; i++) AimStick(bossMuzzle, target, i * 12f, .65f);
                 return 1.55f;
-            case 2:
+            case 3:
                 PoseBoss(-.11f, 7f, new Vector2(1.06f, .92f), .22f, 0f);
                 PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
                 float xTarget = Mathf.Clamp(target.x, left + 1f, right - 1f);
@@ -383,6 +505,15 @@ public sealed class PuppeteerPhase : MonoBehaviour
         }
     }
 
+    private void LaunchOpeningCannon(Rect area, Vector2 origin, Vector2 target, float delay)
+    {
+        Vector2 aim = Vector2.Max(area.min + new Vector2(1.05f, .62f),
+            Vector2.Min(area.max - new Vector2(1.05f, .62f), target));
+        Vector2 direction = (aim - origin).normalized;
+        Begin(beams, origin, origin + direction * (area.size.magnitude * 2f), delay, .39f, .65f,
+            cannonOrigin: origin);
+    }
+
     private void AimStick(Vector2 origin, Vector2 target, float angle, float delay, bool showWarning = false)
     {
         Vector2 direction = target - origin;
@@ -399,7 +530,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
     }
 
     private void Begin(AttackSlot[] pool, Vector2 from, Vector2 to, float delay, float duration, float width,
-        bool showWarning = false)
+        bool showWarning = false, Vector2? cannonOrigin = null)
     {
         bool isBeam = pool == strings || pool == beams;
         if (isBeam && !FitBeamSegment(ref from, ref to, width)) return;
@@ -416,6 +547,17 @@ public sealed class PuppeteerPhase : MonoBehaviour
             slot.armed = true;
             slot.hit = false;
             slot.isBeam = isBeam;
+            slot.cannonOrigin = cannonOrigin;
+            if (cannonOrigin.HasValue && slot.cannon == null && openingCannonStyle != null)
+            {
+                var cannon = new GameObject("Opening Heart Cannon").AddComponent<SpriteRenderer>();
+                cannon.transform.SetParent(arena.transform, false);
+                cannon.sprite = openingCannonStyle.sprite;
+                cannon.sharedMaterial = openingCannonStyle.sharedMaterial;
+                cannon.sortingOrder = openingCannonStyle.sortingOrder;
+                cannon.gameObject.SetActive(false);
+                slot.cannon = cannon;
+            }
             slot.showWarning = showWarning && delay > 0f && slot.warning != null && slot.warning.sprite != null;
             if (slot.warning != null)
             {
@@ -433,6 +575,26 @@ public sealed class PuppeteerPhase : MonoBehaviour
             }
             return;
         }
+    }
+
+    private static void AnimateCannon(AttackSlot slot)
+    {
+        if (slot.cannon == null || !slot.cannonOrigin.HasValue) return;
+        float anticipation = slot.age - slot.delay + .46f;
+        if (anticipation < 0f) return;
+        if (!slot.cannon.gameObject.activeSelf) slot.cannon.gameObject.SetActive(true);
+        float enter = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(anticipation / .23f));
+        float retire = Mathf.Clamp01((slot.age - slot.delay - BeamIgnition - slot.duration) / BeamFade);
+        Vector2 direction = (slot.to - slot.from).normalized;
+        Vector2 center = slot.cannonOrigin.Value - direction * Mathf.Lerp(1.18f, .35f, enter);
+        float recoil = Mathf.Max(0f, 1f - Mathf.Abs(slot.age - slot.delay - .07f) / .07f) * .16f;
+        var cannonTransform = slot.cannon.transform;
+        cannonTransform.localScale = Vector3.one * Mathf.Lerp(2.35f, 3.2f, enter) * Mathf.Lerp(1f, .75f, retire);
+        slot.cannon.color = Color.Lerp(new Color(1f, .56f, .79f, enter), Color.white, enter * (1f - retire));
+        var color = slot.cannon.color;
+        color.a = enter * (1f - retire);
+        slot.cannon.color = color;
+        Place(cannonTransform, center - direction * recoil, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
     }
 
     private static void FitWarning(SpriteRenderer warning, Vector2 from, Vector2 to, bool beam)
@@ -471,6 +633,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
             if (!slot.armed) continue;
             float previous = slot.age;
             slot.age += dt;
+            AnimateCannon(slot);
             if (slot.age < slot.delay)
             {
                 if (slot.showWarning) TintWarning(slot, slot.age / slot.delay);
@@ -495,7 +658,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
             else if (!slot.visual.gameObject.activeSelf)
             {
                 ShowBeam(slot);
-                bool heavy = slot.delay >= FinalCurtainBeamDelay;
+                bool heavy = !slot.cannonOrigin.HasValue && slot.delay >= FinalCurtainBeamDelay;
                 PlayBeamImpact(heavy);
                 PoseBoss(heavy ? .24f : .16f, heavy ? -12f : -8f,
                     new Vector2(.93f, heavy ? 1.17f : 1.11f), .07f, .36f);
@@ -521,9 +684,9 @@ public sealed class PuppeteerPhase : MonoBehaviour
                     slot.hit = true;
                     invulnerable = 1.5f;
                     heart.PlayHitEffect();
-                    if (heart.RemainingLives > 0 && Time.time >= nextHitTaunt)
+                    if (heart.RemainingLives > 0 && tauntPages == null && Time.time >= nextHitTaunt)
                     {
-                        ShowTaunt(HitTaunts[hitTaunt++ % HitTaunts.Length], 1.45f);
+                        ShowTaunt(new[] { HitTaunts[hitTaunt++ % HitTaunts.Length] }, 1.05f);
                         nextHitTaunt = Time.time + 4f;
                     }
                 }
@@ -587,48 +750,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
                 UpdateBeamVisual(slot);
     }
 
-    private void PrepareBeamCores(AttackSlot[] pool)
-    {
-        if (pool == null) return;
-        if (beamCoreSprite == null)
-        {
-            const int pixels = 32;
-            beamCoreTexture = new Texture2D(pixels, 4, TextureFormat.RGBA32, false)
-            {
-                name = "Puppeteer beam light profile",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var colors = new Color[pixels * 4];
-            for (int x = 0; x < pixels; x++)
-            {
-                float distance = Mathf.Abs((x + .5f) / pixels * 2f - 1f);
-                float light = 1f - Mathf.SmoothStep(.06f, .34f, distance);
-                float glow = (1f - distance) * (1f - distance) * .36f;
-                Color color = Color.Lerp(new Color(1f, .32f, .56f), new Color(1f, .94f, .74f), light);
-                color.a = Mathf.Max(light * .96f, glow);
-                for (int y = 0; y < 4; y++) colors[y * pixels + x] = color;
-            }
-            beamCoreTexture.SetPixels(colors);
-            beamCoreTexture.Apply(false, true);
-            beamCoreSprite = Sprite.Create(beamCoreTexture, new Rect(0, 0, pixels, 4), new Vector2(.5f, .5f),
-                pixels, 0, SpriteMeshType.FullRect);
-        }
-        foreach (AttackSlot slot in pool)
-        {
-            if (slot == null || slot.visual == null || slot.beamCore != null) continue;
-            var light = new GameObject("Beam Core").AddComponent<SpriteRenderer>();
-            light.transform.SetParent(slot.visual.transform.parent, false);
-            light.transform.position = slot.visual.transform.position;
-            light.sprite = beamCoreSprite;
-            light.sharedMaterial = slot.visual.sharedMaterial;
-            light.sortingLayerID = slot.visual.sortingLayerID;
-            light.sortingOrder = slot.visual.sortingOrder + 1;
-            light.gameObject.SetActive(false);
-            slot.beamCore = light;
-        }
-    }
-
     private static void UpdateBeamVisual(AttackSlot slot)
     {
         float beamAge = slot.age - slot.delay;
@@ -639,12 +760,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
         color.a *= Mathf.Lerp(.8f, 1f, ignition) * (1f - fade);
         slot.visual.color = color;
         FitLine(slot.visual, slot.from, slot.to, width);
-        if (slot.beamCore != null)
-        {
-            slot.beamCore.color = new Color(1f, 1f, 1f, (.75f + ignition * .25f) * (1f - fade));
-            FitLine(slot.beamCore, slot.from, slot.to, width);
-            if (!slot.beamCore.gameObject.activeSelf) slot.beamCore.gameObject.SetActive(true);
-        }
     }
 
     private static void FitLine(SpriteRenderer visual, Vector2 from, Vector2 to, float width)
@@ -669,8 +784,9 @@ public sealed class PuppeteerPhase : MonoBehaviour
         if (slot.isBeam) slot.visual.color = slot.beamColor;
         slot.isBeam = false;
         slot.showWarning = false;
+        slot.cannonOrigin = null;
+        if (slot.cannon != null) slot.cannon.gameObject.SetActive(false);
         slot.visual.gameObject.SetActive(false);
-        if (slot.beamCore != null) slot.beamCore.gameObject.SetActive(false);
         if (slot.warning != null) slot.warning.gameObject.SetActive(false);
     }
 
@@ -693,13 +809,11 @@ public sealed class PuppeteerPhase : MonoBehaviour
     {
         bossPose?.Kill();
         bossPose = null;
-        tauntSequence?.Kill();
-        tauntSequence = null;
+        CloseTaunt();
         framePulse?.Kill();
         framePulse = null;
         cameraShake?.Kill();
         cameraShake = null;
-        if (tauntPanel != null) tauntPanel.gameObject.SetActive(false);
         if (hasBossHome && boss != null)
         {
             boss.transform.localPosition = bossHome;
@@ -720,7 +834,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (beamCoreSprite != null) Destroy(beamCoreSprite);
-        if (beamCoreTexture != null) Destroy(beamCoreTexture);
+        if (dialogueBlip != null) Destroy(dialogueBlip);
     }
+
 }
