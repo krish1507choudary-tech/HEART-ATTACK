@@ -15,9 +15,60 @@ public class MainMenuPresentation : MonoBehaviour
 
     private bool loading;
 
+    [SerializeField] private Image[] trailPixels = new Image[0];
+    private int nextPixel;
+    private Vector2 previous;
+    private float nextEmission;
+    private const float Lifetime = 0.4f;
+
+    private void LateUpdate()
+    {
+        // Keep the menu pointer free even after clicks or a Game view focus change.
+        if (!Application.isFocused || SceneManager.GetActiveScene() != gameObject.scene) return;
+        if (!Cursor.visible || Cursor.lockState != CursorLockMode.None)
+            ShowMenuCursor();
+
+        if (trailPixels.Length == 0) return;
+        float dt = Time.unscaledDeltaTime;
+        foreach (Image pixel in trailPixels)
+        {
+            if (!pixel || pixel.color.a <= 0f) continue;
+            Color tint = pixel.color;
+            tint.a = Mathf.Max(0f, tint.a - dt / Lifetime);
+            pixel.color = tint;
+            pixel.rectTransform.anchoredPosition += Vector2.down * (90f * dt);
+            pixel.rectTransform.localScale = Vector3.one * tint.a;
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse == null) return;
+        Vector2 point = mouse.position.ReadValue();
+#else
+        Vector2 point = Input.mousePosition;
+#endif
+        if ((point - previous).sqrMagnitude < 4f || Time.unscaledTime < nextEmission) return;
+        previous = point;
+        nextEmission = Time.unscaledTime + 0.025f;
+        Image dot = trailPixels[nextPixel];
+        nextPixel = (nextPixel + 1) % trailPixels.Length;
+        if (!dot || !dot.canvas) return;
+        Canvas canvas = dot.canvas.rootCanvas;
+        Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            (RectTransform)dot.transform.parent, point, cam, out Vector2 local)) return;
+        dot.rectTransform.anchoredPosition = local + Vector2.down * 12f;
+        dot.rectTransform.localScale = Vector3.one;
+        Color color = dot.color;
+        color.a = 1f;
+        dot.color = color;
+    }
+
+
     private void Start()
     {
         Time.timeScale = 1f;
+        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         ShowMenuCursor();
         if (menuCanvas != null) menuCanvas.alpha = 0f;
         StartCoroutine(RevealMenu());

@@ -8,8 +8,9 @@ the pixel font and the normal/hover Play and Quit Aseprite assets. No new visual
 assets, materials or sounds were created.
 
 - **Background** contains the gradient, soft lights and manually placed stars.
-- **Title and Actions** contains the centered title, original buttons and keyboard hint.
-- **Heart Showcase** contains the original heart animation, circle, glow and sparks.
+- **Title and Actions** contains the stacked title on the left, original buttons and keyboard hint.
+- **Heart Showcase** contains the rotating circle, animated heart and all five floating bosses in clockwise gameplay order.
+- **Cursor Trail** contains 16 non-interactive Image objects. The controller keeps the menu pointer visible and unlocked while the menu is active.
 - **Main Menu Controller** connects Play and Quit and controls the short transition.
 - Button feedback loops every original hover frame with its original Aseprite timing
   while hovered or selected. The editor resolves those references after import, and
