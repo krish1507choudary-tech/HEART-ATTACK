@@ -383,7 +383,7 @@ public class HeartUnlockManager : MonoBehaviour
     private void LateUpdate()
     {
         // Keep the pointer hidden in every gameplay phase, even after refocusing.
-        if (Application.isFocused)
+        if (Application.isFocused && HeartAlive())
         {
             Cursor.visible = false;
             if (Cursor.lockState != CursorLockMode.Confined)
@@ -546,7 +546,7 @@ public class HeartUnlockManager : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus) return;
+        if (!hasFocus || !HeartAlive()) return;
         Cursor.lockState = CursorLockMode.Confined;
         Cursor.visible = false;
     }

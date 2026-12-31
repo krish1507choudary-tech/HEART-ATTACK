@@ -2,6 +2,14 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
+using UnityEngine.InputSystem;
+
+internal static class HeartShotInput
+{
+    public static bool Pressed => (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+                                  (Keyboard.current != null && Keyboard.current.zKey.wasPressedThisFrame);
+}
+
 /// <summary>Mouse-controlled heart movement with automatic gun rotation and aiming.</summary>
 public class HeartfirePhase : MonoBehaviour
 {
@@ -32,8 +40,7 @@ public class HeartfirePhase : MonoBehaviour
     [Min(1f)] public float aimSpeed = 540f;
     public float idleGunRotationSpeed = 90f;
 
-    [Header("Shooting - Hold Space or Left Mouse")]
-    [Min(0.05f)] public float shotInterval = 0.18f;
+    [Header("Shooting - Click, Z or Space")]
     [Min(0f)] public float recoilDistance = 0.06f;
     [Min(0.01f)] public float muzzleFlashDuration = 0.055f;
 
@@ -52,7 +59,6 @@ public class HeartfirePhase : MonoBehaviour
     private Camera gameplayCamera;
     private int defeated;
     private float remaining;
-    private float fireTimer;
     private float flashTimer;
     private float damageTimer;
     private Vector3 gunRestPosition;
@@ -77,12 +83,17 @@ public class HeartfirePhase : MonoBehaviour
         combatStarted = false;
         remaining = duration;
         defeated = 0;
-        fireTimer = 0f;
         flashTimer = 0f;
         damageTimer = 0f;
         gunRestPosition = gunSprite.transform.localPosition;
         arena.SetActive(true);
-        if (instructions != null) instructions.SetActive(true);
+        if (instructions != null)
+        {
+            var hint = instructions.transform.Find("Fire Instructions");
+            if (hint && hint.TryGetComponent<TMP_Text>(out var label))
+                label.text = "MOUSE TO MOVE - CLICK / Z / SPACE TO FIRE";
+            instructions.SetActive(true);
+        }
         foreach (HeartfireEnemy enemy in enemies) enemy.Retire();
         ClearBullets();
         muzzleFlash.enabled = false;
@@ -138,7 +149,6 @@ public class HeartfirePhase : MonoBehaviour
         if (!IsRunning || !combatStarted || !Alive() || Time.timeScale == 0f) return;
         float dt = Time.deltaTime;
         damageTimer = Mathf.Max(0f, damageTimer - dt);
-        fireTimer = Mathf.Max(0f, fireTimer - dt);
         flashTimer = Mathf.Max(0f, flashTimer - dt);
 
         Vector3 pointer = gameplayCamera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x,
@@ -152,7 +162,7 @@ public class HeartfirePhase : MonoBehaviour
         PositionGun(true);
 
         // Movement does not aim the gun; it keeps tracking enemies automatically.
-        if ((Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0)) && fireTimer <= 0f)
+        if (HeartShotInput.Pressed || Input.GetKeyDown(KeyCode.Space))
             FirePlayerBullet();
         muzzleFlash.enabled = flashTimer > 0f;
         gunSprite.transform.localPosition = gunRestPosition - Vector3.right *
@@ -208,7 +218,6 @@ public class HeartfirePhase : MonoBehaviour
         {
             if (bullet.IsFlying) continue;
             bullet.Launch(this, muzzle.position, gunPivot.right, true);
-            fireTimer = shotInterval;
             flashTimer = muzzleFlashDuration;
             PrototypeAudio.Play(PrototypeAudio.Cue.Block);
             break;

@@ -16,6 +16,15 @@ public class HeartfireEnemy : MonoBehaviour
     private float fireTimer;
     private float hitFlash;
     private bool warned;
+    private Sprite idle, charging;
+
+    private void Awake()
+    {
+        if (warningRing) warningRing.enabled = false;
+        idle = Resources.Load<Sprite>("HeartCombat/EmberHeart");
+        charging = Resources.Load<Sprite>("HeartCombat/EmberCharge");
+        if (heartSprite && idle) heartSprite.sprite = idle;
+    }
 
     public void Activate(HeartfirePhase phase)
     {
@@ -27,6 +36,7 @@ public class HeartfireEnemy : MonoBehaviour
         IsAlive = true;
         if (heartSprite != null) heartSprite.color = Color.white;
         gameObject.SetActive(true);
+        if (heartSprite && idle) heartSprite.sprite = idle;
     }
 
     private void Update()
@@ -36,12 +46,8 @@ public class HeartfireEnemy : MonoBehaviour
         hitFlash = Mathf.Max(0f, hitFlash - Time.deltaTime);
         if (heartSprite != null)
             heartSprite.color = hitFlash > 0f ? new Color(1f, 0.5f, 0.75f) : Color.white;
-        if (warningRing != null)
-        {
-            float progress = 1f - Mathf.Clamp01(fireTimer / warningDuration);
-            warningRing.color = Color.Lerp(new Color(0.8f, 0.45f, 0.9f, 0.15f),
-                new Color(1f, 0.85f, 0.96f, 0.9f), progress);
-        }
+        if (heartSprite && idle && charging)
+            heartSprite.sprite = fireTimer <= warningDuration ? charging : idle;
         if (!warned && fireTimer <= warningDuration)
         {
             warned = true;

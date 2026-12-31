@@ -173,7 +173,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
                 act = currentAct;
                 ClearAttacks();
                 ResetSlots(shots);
-                heart.RestoreLife();
                 ShowAct(act);
                 nextAttack = .32f;
                 nextShot = 0f;

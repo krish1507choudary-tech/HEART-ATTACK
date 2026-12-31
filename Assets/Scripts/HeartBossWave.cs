@@ -20,7 +20,6 @@ public sealed class HeartBossWave : MonoBehaviour
     [Range(0.7f, 1.25f), Tooltip("Enemy clock only. 1 uses the original timing. Player controls are unchanged.")]
     public float tempo = 1f;
     [Min(0f)] public float firstAttackDelay = .32f;
-    public bool restoreLifeOnClear = true;
 
     public int Health => Mathf.Max(1, hitPoints);
 }

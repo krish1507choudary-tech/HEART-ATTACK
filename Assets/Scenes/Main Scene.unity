@@ -12260,9 +12260,6 @@ MonoBehaviour:
   heartAnimator: {fileID: 1134912488}
   whiteHeartSprite: {fileID: 4458093077677007048, guid: 6ace8f5811aa42544881194faa300661, type: 3}
   heartFlashDuration: 0.25
-  screenFlash: {fileID: 984641465}
-  flashColor: {r: 1, g: 0.49411765, b: 0.7137255, a: 0.31764707}
-  screenFlashDuration: 0.11
   lifeHearts:
   - {fileID: 1559648908}
   - {fileID: 589128452}
@@ -21983,6 +21980,7 @@ MonoBehaviour:
   - {fileID: 6873030147}
   - {fileID: 6873030167}
   - {fileID: 6873030187}
+  barColor: {r: 1, g: 0.8117647, b: 0.38039216, a: 1}
   strings:
   - warning: {fileID: 1955054658}
     visual: {fileID: 1734003989}
@@ -22172,7 +22170,6 @@ MonoBehaviour:
   arenaFrame: {fileID: 1689343927}
   impactSound: {fileID: 8300000, guid: 941a00adfba2456f8d0145f9b196a180, type: 3}
   impactSource: {fileID: 6100000800}
-  shotInterval: 0.18
   shotSpeed: 19
   moveSpeed: 9
   dashSpeed: 24
@@ -22180,7 +22177,6 @@ MonoBehaviour:
   dashCooldown: 2.1
   heartRadius: 0.15
   bossRadius: 0.58
-  beamBorderInset: {x: 0.56, y: 0.24}
   tauntPanel: {fileID: 2017711013}
   tauntText: {fileID: 2017711021}
   tauntSecondLine: {fileID: 2017711033}
@@ -22261,9 +22257,9 @@ MonoBehaviour:
   oxygenRing: {fileID: 6200000402}
   oxygenCore: {fileID: 6200000412}
   dimmer: {fileID: 6200000422}
-  maxInset: 3.6
   oxygenDrain: 11
   oxygenPickup: 40
+  aimLockSeconds: 0.22
 --- !u!4 &1730612045
 Transform:
   m_ObjectHideFlags: 0
@@ -43084,7 +43080,6 @@ MonoBehaviour:
   entranceDuration: 0.6
   aimSpeed: 540
   idleGunRotationSpeed: 90
-  shotInterval: 0.18
   recoilDistance: 0.06
   muzzleFlashDuration: 0.055
   duration: 18
@@ -48053,7 +48048,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -48105,7 +48099,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000030
 GameObject:
   m_ObjectHideFlags: 0
@@ -48157,7 +48150,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000040
 GameObject:
   m_ObjectHideFlags: 0
@@ -48209,7 +48201,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000050
 GameObject:
   m_ObjectHideFlags: 0
@@ -48261,7 +48252,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000100
 GameObject:
   m_ObjectHideFlags: 0
@@ -48442,7 +48432,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.04
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000120
 GameObject:
   m_ObjectHideFlags: 0
@@ -48494,7 +48483,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.04
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000130
 GameObject:
   m_ObjectHideFlags: 0
@@ -48546,7 +48534,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.04
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000140
 GameObject:
   m_ObjectHideFlags: 0
@@ -48598,7 +48585,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.04
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000150
 GameObject:
   m_ObjectHideFlags: 0
@@ -48650,7 +48636,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.04
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000200
 GameObject:
   m_ObjectHideFlags: 0
@@ -48829,7 +48814,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.08
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000220
 GameObject:
   m_ObjectHideFlags: 0
@@ -48881,7 +48865,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.08
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000230
 GameObject:
   m_ObjectHideFlags: 0
@@ -48933,7 +48916,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.08
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000240
 GameObject:
   m_ObjectHideFlags: 0
@@ -48985,7 +48967,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.08
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000250
 GameObject:
   m_ObjectHideFlags: 0
@@ -49037,7 +49018,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.08
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000300
 GameObject:
   m_ObjectHideFlags: 0
@@ -49216,7 +49196,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.12
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000320
 GameObject:
   m_ObjectHideFlags: 0
@@ -49268,7 +49247,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.12
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000330
 GameObject:
   m_ObjectHideFlags: 0
@@ -49320,7 +49298,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.12
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000340
 GameObject:
   m_ObjectHideFlags: 0
@@ -49372,7 +49349,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.12
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000350
 GameObject:
   m_ObjectHideFlags: 0
@@ -49424,7 +49400,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.12
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000400
 GameObject:
   m_ObjectHideFlags: 0
@@ -49605,7 +49580,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.16
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000420
 GameObject:
   m_ObjectHideFlags: 0
@@ -49657,7 +49631,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.16
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000430
 GameObject:
   m_ObjectHideFlags: 0
@@ -49709,7 +49682,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.16
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000440
 GameObject:
   m_ObjectHideFlags: 0
@@ -49761,7 +49733,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.16
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 1
 --- !u!1 &6100000450
 GameObject:
   m_ObjectHideFlags: 0
@@ -49813,7 +49784,6 @@ MonoBehaviour:
   hitPoints: 40
   tempo: 1.16
   firstAttackDelay: 0.32
-  restoreLifeOnClear: 0
 --- !u!1 &6100000700
 GameObject:
   m_ObjectHideFlags: 0
@@ -59102,120 +59072,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!95 &1160356260591398658
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6969460406429545890}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: -143843183381451734, guid: abfbf02cbb78caf4e81510f945c136d6, type: 3}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
---- !u!212 &3626916398035186222
-SpriteRenderer:
-  serializedVersion: 2
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6969460406429545890}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 12
-  m_MaskInteraction: 0
-  m_Sprite: {fileID: -7959183515559416808, guid: abfbf02cbb78caf4e81510f945c136d6, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 0.14, y: 0.45}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
---- !u!1 &6969460406429545890
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7878350319454150087}
-  - component: {fileID: 3626916398035186222}
-  - component: {fileID: 1160356260591398658}
-  m_Layer: 0
-  m_Name: BeamAttack
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &7878350319454150087
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6969460406429545890}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.7115166, w: 0.7026693}
-  m_LocalPosition: {x: 8.90165, y: 0.8695265, z: 0}
-  m_LocalScale: {x: 11.00092, y: 39.817608, z: 3.8991}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90.717}
 --- !u!1 &6873030000
 GameObject:
   m_ObjectHideFlags: 0
@@ -63142,6 +62998,120 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &1160356260591398658
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6969460406429545890}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: -143843183381451734, guid: abfbf02cbb78caf4e81510f945c136d6, type: 3}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!212 &3626916398035186222
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6969460406429545890}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 12
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -7959183515559416808, guid: abfbf02cbb78caf4e81510f945c136d6, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.14, y: 0.45}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &6969460406429545890
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7878350319454150087}
+  - component: {fileID: 3626916398035186222}
+  - component: {fileID: 1160356260591398658}
+  m_Layer: 0
+  m_Name: BeamAttack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &7878350319454150087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6969460406429545890}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.7115166, w: 0.7026693}
+  m_LocalPosition: {x: 8.90165, y: 0.8695265, z: 0}
+  m_LocalScale: {x: 11.00092, y: 39.817608, z: 3.8991}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90.717}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

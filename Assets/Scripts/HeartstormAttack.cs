@@ -18,6 +18,8 @@ public class HeartstormAttack : MonoBehaviour
     public Vector2 spearHitbox = new Vector2(1.2f, 0.16f);
     public bool IsBusy { get; private set; }
 
+    public bool Charging => IsBusy && !movingSpear && !firing;
+
     private HeartstormPhase owner;
     private Vector2 origin, direction, center;
     private float length, angle, timer, travelled;

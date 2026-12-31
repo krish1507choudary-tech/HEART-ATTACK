@@ -51,6 +51,7 @@ public class HeartstormPhase : MonoBehaviour
         cannonIndex = 0;
         spearIndex = 0;
         arena.SetActive(true);
+        PrepareFaces();
         if (phaseTitle != null) phaseTitle.SetActive(true);
         trail = heart.GetComponent<HeartTrail>();
         if (trail != null) trail.Emitting = true;
@@ -95,6 +96,76 @@ public class HeartstormPhase : MonoBehaviour
         pointer.y = Mathf.Clamp(pointer.y, area.yMin + 0.7f, area.yMax - 0.7f);
         pointer.z = heart.position.z;
         heart.position = Vector3.Lerp(heart.position, pointer, 1f - Mathf.Exp(-heartMoveSpeed * Time.deltaTime));
+        UpdateFaces();
+    }
+
+    private SpriteRenderer[] faces;
+    private Sprite idleFace, chargedFace;
+
+    private void PrepareFaces()
+    {
+        if (faces != null) return;
+        idleFace = MakeFace(false);
+        chargedFace = MakeFace(true);
+        faces = new SpriteRenderer[cannons.Length];
+        for (int i = 0; i < cannons.Length; i++)
+        {
+            var body = cannons[i].transform.Find("Existing Black Heart");
+            if (!body) continue;
+            faces[i] = body.GetComponent<SpriteRenderer>();
+            faces[i].sprite = idleFace;
+            body.localScale = Vector3.one;
+        }
+    }
+
+    private void UpdateFaces()
+    {
+        for (int i = 0; i < faces.Length; i++)
+        {
+            if (!faces[i]) continue;
+            bool hot = cannons[i].Charging;
+            faces[i].sprite = hot ? chargedFace : idleFace;
+            float beat = Mathf.Sin(Time.time * (hot ? 14f : 3f) + i);
+            float scale = (hot ? 1.09f : 1f) + beat * (hot ? .06f : .018f);
+            faces[i].transform.localScale = Vector3.one * scale;
+        }
+    }
+
+    // Mirror one half of the pixel art. The violet rim turns gold before a beam fires.
+    private static Sprite MakeFace(bool hot)
+    {
+        string[] rows = {
+            "...rrrrr...", "..rhhhhhr..", ".rhwwvvvhr.", "rhwwvbbbbhr",
+            "rhwvbbbbbbv", "rhvbbbbbbbb", "rvbbbbbbbbb", "rvbbbeebbbb",
+            "rvbbbeeeebb", ".rvbbbewebb", "..rvbbbeebb", "...rvbbbbbb",
+            "....rvbbbbb", ".....rvbbbb", "......rvbbb", ".......rvbb",
+            "........rvv", ".........rr", "..........r"
+        };
+        var tex = new Texture2D(21, rows.Length, TextureFormat.RGBA32, false)
+            { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < rows.Length; y++)
+        for (int x = 0; x < 21; x++)
+        {
+            Color32 c = rows[y][Mathf.Min(x, 20 - x)] switch
+            {
+                'r' => hot ? new Color32(255,205,72,255) : new Color32(193,106,255,255),
+                'h' => hot ? new Color32(255,113,43,255) : new Color32(112,64,178,255),
+                'v' => new Color32(53,24,91,255),
+                'b' => new Color32(11,5,24,255),
+                'e' => hot ? new Color32(255,244,145,255) : new Color32(255,38,111,255),
+                'w' => new Color32(255,237,255,255),
+                _ => new Color32(0,0,0,0)
+            };
+            tex.SetPixel(x, rows.Length - 1 - y, c);
+        }
+        tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f,.5f), 18f, 0, SpriteMeshType.FullRect);
+    }
+
+    private void OnDestroy()
+    {
+        foreach (var face in new[] { idleFace, chargedFace })
+            if (face) { Destroy(face.texture); Destroy(face); }
     }
 
     private void StartNext(HeartstormAttack[] attacks, ref int index)

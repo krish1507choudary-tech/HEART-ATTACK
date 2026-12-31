@@ -1,6 +1,5 @@
 
 using UnityEngine;
-using UnityEngine.UI;
 using System.Collections;
 
 public class HeartHitEffect : MonoBehaviour
@@ -10,11 +9,6 @@ public class HeartHitEffect : MonoBehaviour
     public Animator heartAnimator;
     public Sprite whiteHeartSprite;
     public float heartFlashDuration = 0.25f;
-
-    [Header("Screen Flash")]
-    public Image screenFlash;
-    public Color flashColor = new Color(1f, 0.2f, 0.5f, 0.45f);
-    public float screenFlashDuration = 0.15f;
 
     [Header("Lives")]
     public SpriteRenderer[] lifeHearts;
@@ -28,7 +22,6 @@ public class HeartHitEffect : MonoBehaviour
     [Header("Game Over")]
     public GameObject gameOverPanel;
 
-    private Sprite originalSprite;
     private Sprite[] fullLifeSprites;
     private Coroutine hitRoutine;
     private int remainingLives;
@@ -44,8 +37,7 @@ public class HeartHitEffect : MonoBehaviour
         if (heartAnimator == null)
             heartAnimator = GetComponent<Animator>();
 
-        if (heartRenderer != null)
-            originalSprite = heartRenderer.sprite;
+        PreparePulse();
 
         if (healthSwitch != null) PrepareTenHearts();
         remainingLives = lifeHearts.Length;
@@ -110,7 +102,7 @@ public class HeartHitEffect : MonoBehaviour
 
     public void PlayHitEffect()
     {
-        if (gameOver)
+        if (gameOver || remainingLives <= 0)
             return;
 
         // A Black Heart removes two lives in one frame; play one impact sound.
@@ -165,46 +157,62 @@ public class HeartHitEffect : MonoBehaviour
     }
 
 
-    IEnumerator HitEffect()
+    private Material flashMaterial;
+    private Material normalMaterial;
+    private bool flashing;
+    private static readonly int PulseId = Shader.PropertyToID("_Pulse");
+
+    private void PreparePulse()
     {
-        if (heartAnimator != null)
-            heartAnimator.enabled = false;
+        Shader shader = Resources.Load<Shader>("PrototypeVisuals/HeartImpact");
+        if (shader != null && shader.isSupported)
+            flashMaterial = new Material(shader) { name = "Heart impact (player only)" };
+        else
+            Debug.LogError("HeartImpact shader missing or unsupported.", this);
+    }
 
-        if (heartRenderer != null && whiteHeartSprite != null)
-            heartRenderer.sprite = whiteHeartSprite;
-
-        if (screenFlash != null)
+    private IEnumerator HitEffect()
+    {
+        // Change only the RGB of the animated heart. Keep the current sprite,
+        // original alpha, animation, sorting order and collider throughout.
+        if (heartRenderer != null && flashMaterial != null)
         {
-            screenFlash.color = flashColor;
-            screenFlash.enabled = true;
+            if (!flashing) normalMaterial = heartRenderer.sharedMaterial;
+            flashing = true;
+            heartRenderer.sharedMaterial = flashMaterial;
+            flashMaterial.SetFloat(PulseId, 1f);
         }
 
-        yield return new WaitForSeconds(heartFlashDuration);
-
-        if (heartAnimator != null)
-        {
-            heartAnimator.enabled = true;
-        }
-        else if (heartRenderer != null)
-        {
-            heartRenderer.sprite = originalSprite;
-        }
-
-        yield return new WaitForSeconds(
-            Mathf.Max(0f, screenFlashDuration - heartFlashDuration)
-        );
-
-        if (screenFlash != null)
-        {
-            Color color = screenFlash.color;
-            color.a = 0f;
-            screenFlash.color = color;
-        }
-
+        // Each white beat must survive several rendered frames, including at low FPS.
+        float duration = Mathf.Max(.36f, heartFlashDuration);
+        yield return new WaitForSeconds(duration * .36f);
+        if (flashing) flashMaterial.SetFloat(PulseId, 0f);
+        yield return new WaitForSeconds(duration * .23f);
+        if (flashing) flashMaterial.SetFloat(PulseId, 1f);
+        yield return new WaitForSeconds(duration * .27f);
+        RestoreHitVisuals();
+        yield return new WaitForSeconds(duration * .14f);
         hitRoutine = null;
+        if (remainingLives <= 0) GameOver();
+    }
 
-        if (remainingLives <= 0)
-            GameOver();
+    private void RestoreHitVisuals()
+    {
+        if (flashing && heartRenderer != null)
+            heartRenderer.sharedMaterial = normalMaterial;
+        flashing = false;
+    }
+
+    private void OnDisable()
+    {
+        if (hitRoutine != null) StopCoroutine(hitRoutine);
+        hitRoutine = null;
+        RestoreHitVisuals();
+    }
+
+    private void OnDestroy()
+    {
+        if (flashMaterial != null) Destroy(flashMaterial);
     }
 
     void GameOver()
@@ -216,11 +224,7 @@ public class HeartHitEffect : MonoBehaviour
 
         if (gameOverPanel != null)
         {
-            gameOverPanel.SetActive(true);
-            GameOverPresentation presentation = gameOverPanel.GetComponent<GameOverPresentation>();
-            if (presentation != null)
-                presentation.Show(ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore : 0,
-                    Time.timeSinceLevelLoad);
+            GameOverPresentation.Open(gameOverPanel, ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore : 0, Time.timeSinceLevelLoad);
         }
 
         Time.timeScale = 0f;

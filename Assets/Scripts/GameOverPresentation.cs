@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>A result screen that keeps animating while gameplay is paused.</summary>
+[DefaultExecutionOrder(10000)]
 public class GameOverPresentation : MonoBehaviour
 {
     [Header("Saved UI Objects")]
@@ -39,8 +40,163 @@ public class GameOverPresentation : MonoBehaviour
     private Color[] starColors;
     private bool ready, leaving, shown;
 
+    public static void Open(GameObject panel, int score, float time)
+    {
+        var host = new GameObject("Results", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = host.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32760;
+        var scaler = host.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1280,720);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        var rect = (RectTransform)panel.transform;
+        rect.SetParent(host.transform,false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        rect.localScale = Vector3.one;
+        panel.SetActive(true);
+        panel.GetComponent<GameOverPresentation>().Show(score,time);
+        Cursor.SetCursor(null,Vector2.zero,CursorMode.Auto);
+        ShowPointer();
+    }
+
+    private static void ShowPointer()
+    {
+        if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+        if (!Cursor.visible) Cursor.visible = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (shown && Application.isFocused) ShowPointer();
+    }
+
+    private static Color Ink(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+
+    private static void Place(RectTransform r, float x,float y,float w,float h)
+    {
+        r.anchorMin = r.anchorMax = r.pivot = Vector2.one*.5f;
+        r.anchoredPosition3D = new Vector3(x,y,0);
+        r.sizeDelta = new Vector2(w,h);
+        r.localScale = Vector3.one;
+        r.gameObject.SetActive(true);
+    }
+
+    private Image Block(string label,float x,float y,float w,float h,int rgb)
+    {
+        var im = new GameObject(label,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        im.transform.SetParent(card,false);
+        Place(im.rectTransform,x,y,w,h);
+        im.color = Ink(rgb);
+        im.raycastTarget = false;
+        return im;
+    }
+
+    private TMP_Text Label(string value,float x,float y,int size,int rgb,float width=680)
+    {
+        var label = new GameObject(value,typeof(RectTransform),typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        label.transform.SetParent(card,false);
+        Place(label.rectTransform,x,y,width,size*1.7f);
+        label.font = scoreText.font;
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 9;
+        label.fontSizeMax = size;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = Ink(rgb);
+        label.raycastTarget = false;
+        label.text = value;
+        return label;
+    }
+
+    private void ActionButton(Button button,string caption,float x,int fill,int shadow,int text)
+    {
+        Block("Button depth",x,-172,296,68,shadow);
+        Place((RectTransform)button.transform,x,-165,296,68);
+        button.transform.SetAsLastSibling();
+        foreach (Transform child in button.transform) child.gameObject.SetActive(false);
+        var face = button.GetComponent<Image>();
+        var feedback = button.GetComponent<MainMenuButtonFeedback>();
+        if (feedback) feedback.enabled = false;
+        face.sprite = null;
+        face.type = Image.Type.Simple;
+        face.color = Ink(fill);
+        face.raycastTarget = true;
+        button.transition = Selectable.Transition.ColorTint;
+        var colors = ColorBlock.defaultColorBlock;
+        colors.highlightedColor = new Color(1.25f,1.25f,1.25f);
+        colors.pressedColor = new Color(.78f,.72f,.85f);
+        colors.selectedColor = Color.white;
+        colors.fadeDuration = .075f;
+        button.colors = colors;
+        var title = Label(caption,0,0,24,text,278);
+        title.transform.SetParent(button.transform,false);
+        Label(x<0 ? "[ R ]" : "[ ESC ]",x,-231,14,0xd2b7ef,220);
+    }
+
+    private void Layout()
+    {
+        var bg = GetComponent<Image>();
+        bg.sprite = null;
+        bg.color = new Color(.045f,.012f,.104f,.92f);
+        foreach(Transform child in transform) if(child!=card) child.gameObject.SetActive(false);
+        Place(card,0,0,780,560);
+        foreach(Transform child in card) child.gameObject.SetActive(false);
+        // Stepped edges, separate highlight and drop shadow.
+        void Plate(float y,float w,float h,int color)
+        {
+            Block("Frame",0,y,w-28,h,color);
+            Block("Frame",0,y,w,h-28,color);
+        }
+        Plate(-10,780,562,0x090619);
+        Plate(0,780,562,0xf366b8);
+        Plate(0,770,552,0x531d60);
+        Plate(0,758,540,0x211035);
+        Block("Top shine",0,277,730,4,0xffc6e8);
+        for(int side=-1;side<=1;side+=2)
+        {
+            for(int k=0;k<3;k++)
+            {
+                float x = side*(122+k*38);
+                Block("Heartbeat",x,216,k==1?6:34,k==1?44:5,0xfb529e);
+            }
+            Block("Pulse",side*257,216,94,5,0x984180);
+            Block("Pulse",side*175,206,6,26,0xfb529e);
+            Block("Divider",side*109,-43,3,72,0x643065);
+        }
+        foreach (var half in new[]{leftHeart,rightHeart})
+        {
+            Place(half,half==leftHeart?-9:9,214,138,126);
+            half.SetAsLastSibling();
+            half.GetComponent<Graphic>().raycastTarget = false;
+        }
+        Label("GAME OVER",0,100,64,0x971c68);
+        Label("GAME OVER",0,106,64,0xffdfef);
+        Block("Separator",0,40,636,3,0x643065);
+        scoreText = Label("0",-218,-62,32,0xff80bd,204);
+        bestText = Label("0",0,-62,32,0xffd57d,204);
+        timeText = Label("00:00",218,-62,32,0xfdefff,204);
+        Label("SCORE",-218,-9,16,0xd2b7ef,195);
+        Label("BEST",0,-9,16,0xd2b7ef,195);
+        Label("TIME",218,-9,16,0xd2b7ef,195);
+        newBestBadge = Label("NEW BEST!",0,-105,14,0xffcf66).gameObject;
+        ActionButton(retryButton,"RETRY",-161,0xff68ae,0xab2769,0x250d32);
+        ActionButton(menuButton,"MAIN MENU",161,0x663e91,0x3d215d,0xfff1fa);
+        foreach(var star in burstStars)
+        {
+            if (!star) continue;
+            star.parent.gameObject.SetActive(true);
+            star.parent.SetAsLastSibling();
+            star.GetComponent<Graphic>().raycastTarget = false;
+        }
+    }
+
     private void Awake()
     {
+        Layout();
         if (card != null) { cardPosition = card.anchoredPosition; cardScale = card.localScale; }
         if (leftHeart != null)
         {
@@ -106,7 +262,7 @@ public class GameOverPresentation : MonoBehaviour
             if (overlay != null) overlay.alpha = Mathf.Clamp01(elapsed / 0.2f);
             if (card != null)
             {
-                card.localScale = cardScale * Mathf.LerpUnclamped(0.82f, 1f, back);
+                card.localScale = cardScale * Mathf.LerpUnclamped(0.69f, 1f, back);
                 card.anchoredPosition = cardPosition + Vector2.down * (42f * (1f - pop) * (1f - pop));
             }
             float split = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elapsed - 0.08f) / 0.45f));
@@ -155,7 +311,7 @@ public class GameOverPresentation : MonoBehaviour
         for (int i = 0; i < starDestinations.Length; i++)
         {
             if (burstStars[i] == null) continue;
-            burstStars[i].anchoredPosition = Vector2.Lerp(new Vector2(0f, 285f), starDestinations[i], distance);
+            burstStars[i].anchoredPosition = Vector2.Lerp(new Vector2(0f, 214f), starDestinations[i], distance);
             burstStars[i].localScale = starScales[i] * Mathf.Lerp(0.5f, 1.15f, distance);
             if (starGraphics[i] != null)
             {
