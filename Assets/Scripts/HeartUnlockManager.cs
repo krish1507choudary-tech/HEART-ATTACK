@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class HeartUnlockManager : MonoBehaviour
 {
@@ -38,7 +39,6 @@ public class HeartUnlockManager : MonoBehaviour
     [SerializeField, Min(0.1f)] private float beamSpawnInterval = 0.72f;
     [SerializeField, Min(0.01f)] private float beamWidth = 0.6f;
     [SerializeField, Min(0f)] private float recoveryDuration = 1.3f;
-    [SerializeField, Min(0)] private int dodgeScore = 25;
 
     [Header("After Beams - Vertical Dodge")]
     [SerializeField] private HeartstringsPhase heartstringsPhase;
@@ -102,8 +102,98 @@ public class HeartUnlockManager : MonoBehaviour
             beamAttack.gameObject.SetActive(false);
     }
 
+    [Header("Gameplay Music")]
+    [SerializeField, Range(0f, 1f)] private float musicVolume = .38f;
+    [SerializeField, Range(.2f, 3f)] private float crossfadeSeconds = 1.15f;
+    private static readonly string[] TrackNames = {
+        "VitalSigns", "GildedLock", "Redline", "FaultLine", "OxygenDebt", "TerminalVelocity"
+    };
+    private AudioSource music, outgoing;
+    private int playingTrack = -1;
+    private float fade, master;
+    private ResourceRequest preload;
+    private int loadingTrack = -1;
+    private HeartbeatDefense presentation;
+
+    private AudioSource MusicChannel()
+    {
+        var channel = gameObject.AddComponent<AudioSource>();
+        channel.playOnAwake = false;
+        channel.spatialBlend = 0f;
+        channel.loop = true;
+        channel.volume = 0f;
+        return channel;
+    }
+
+    private void LoadTrack(int index)
+    {
+        loadingTrack = index;
+        preload = Resources.LoadAsync<AudioClip>("EncounterMusic/" + TrackNames[index]);
+    }
+
+    private void StartMusic()
+    {
+        music = MusicChannel();
+        outgoing = MusicChannel();
+        LoadTrack(0);
+    }
+
+    private void UpdateMusic()
+    {
+        if (!music) return;
+        int wanted = bossRun ? bossRun.MusicIndex : 0;
+        float dt = Time.unscaledDeltaTime;
+        bool audible = Time.timeScale > 0f && HeartAlive();
+        if (wanted != playingTrack && audible)
+        {
+            if (loadingTrack != wanted) LoadTrack(wanted);
+            if (preload != null && preload.isDone)
+            {
+                AudioClip clip = preload.asset as AudioClip;
+                preload = null;
+                if (clip)
+                {
+                    (outgoing, music) = (music, outgoing);
+                    music.Stop();
+                    music.clip = clip;
+                    music.volume = 0f;
+                    music.Play();
+                    playingTrack = wanted;
+                    fade = 0f;
+                    // Prepare the next encounter while the current theme is playing.
+                    LoadTrack((wanted + 1) % TrackNames.Length);
+                }
+                else Debug.LogWarning("Missing encounter music: " + TrackNames[wanted], this);
+            }
+        }
+
+        master = Mathf.MoveTowards(master, audible ? musicVolume : 0f, .85f * dt);
+        fade = Mathf.Min(1f, fade + dt / Mathf.Max(.2f, crossfadeSeconds));
+        music.volume = master * Mathf.Sin(fade * Mathf.PI * .5f);
+        if (outgoing.clip)
+        {
+            outgoing.volume = master * Mathf.Cos(fade * Mathf.PI * .5f);
+            if (fade >= 1f)
+            {
+                outgoing.Stop();
+                outgoing.clip = null;
+            }
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (music) music.UnPause();
+        if (outgoing) outgoing.UnPause();
+    }
+
     private void Start()
     {
+        StartMusic();
+        var shield = FindAnyObjectByType<ShieldAbility>();
+        if (wandObject && shield && Camera.main && ScoreManager.Instance && ScoreManager.Instance.scoreNumberText)
+            presentation = new HeartbeatDefense(wandObject.transform, Camera.main, shield, ScoreManager.Instance);
+
         PrototypeAudio.Play(PrototypeAudio.Cue.Unlock);
     }
 
@@ -261,7 +351,15 @@ public class HeartUnlockManager : MonoBehaviour
             yield return heartstormPhase.Play();
 
         if (HeartAlive() && bossRun != null && bossRun.isActiveAndEnabled)
+        {
             yield return bossRun.Play();
+            // The story normally loads the menu itself. Handle wins without a cutscene too.
+            if (bossRun.Completed)
+            {
+                yield return SceneManager.LoadSceneAsync("Main Menu");
+                yield break;
+            }
+        }
 
         if (HeartAlive())
             RestoreDefense();
@@ -311,7 +409,7 @@ public class HeartUnlockManager : MonoBehaviour
             Quaternion.Euler(0f, 0f, angle));
         shot.warning.color = WarningPink;
         shot.warning.gameObject.SetActive(true);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Charge);
 
         float elapsed = 0f;
         while (elapsed < warningDuration)
@@ -332,7 +430,7 @@ public class HeartUnlockManager : MonoBehaviour
         if (HeartAlive())
         {
             shot.firing = true;
-            PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Ray);
             shot.attack.color = Color.white;
             shot.attack.gameObject.SetActive(true);
             Animator animator = shot.attack.GetComponent<Animator>();
@@ -355,7 +453,7 @@ public class HeartUnlockManager : MonoBehaviour
             if (!shot.hitHeart && HeartAlive())
             {
                 if (ScoreManager.Instance != null)
-                    ScoreManager.Instance.AddScore(dodgeScore);
+                    ScoreManager.Instance.AddScore(ScoreManager.Beam);
                 PrototypeAudio.Play(PrototypeAudio.Cue.Dodge);
                 ShowDodgePopup();
             }
@@ -382,6 +480,8 @@ public class HeartUnlockManager : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateMusic();
+        presentation?.Refresh(bossRun && bossRun.arena && bossRun.arena.activeInHierarchy);
         // Keep the pointer hidden in every gameplay phase, even after refocusing.
         if (Application.isFocused && HeartAlive())
         {
@@ -431,7 +531,7 @@ public class HeartUnlockManager : MonoBehaviour
         TextMeshPro text = popup.AddComponent<TextMeshPro>();
         if (ScoreManager.Instance != null && ScoreManager.Instance.scoreNumberText != null)
             text.font = ScoreManager.Instance.scoreNumberText.font;
-        text.text = "DODGE +" + dodgeScore;
+        text.text = "DODGE +" + ScoreManager.Beam;
         text.fontSize = 3f;
         text.alignment = TextAlignmentOptions.Center;
         text.sortingOrder = 100;
@@ -537,6 +637,8 @@ public class HeartUnlockManager : MonoBehaviour
 
     private void OnDisable()
     {
+        if (music) music.Pause();
+        if (outgoing) outgoing.Pause();
         StopAllCoroutines();
         ClearShots();
         foreach (GameObject popup in popups)

@@ -48,8 +48,6 @@ public class HeartfirePhase : MonoBehaviour
     [Min(3f)] public float duration = 18f;
     [Min(0.5f)] public float spawnInterval = 1.25f;
     [Min(0f)] public float hitGracePeriod = 0.75f;
-    [Min(0)] public int enemyPoints = 20;
-    [Min(0)] public int interceptedShotPoints = 5;
 
     public bool IsRunning { get; private set; }
     public Rect PlayBounds => Rect.MinMaxRect(boundsMin.position.x, boundsMin.position.y,
@@ -207,7 +205,7 @@ public class HeartfirePhase : MonoBehaviour
             HeartfireEnemy enemy = enemies[(first + i) % enemies.Length];
             if (enemy.IsAlive) continue;
             enemy.Activate(this);
-            PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Spawn);
             break;
         }
     }
@@ -219,7 +217,7 @@ public class HeartfirePhase : MonoBehaviour
             if (bullet.IsFlying) continue;
             bullet.Launch(this, muzzle.position, gunPivot.right, true);
             flashTimer = muzzleFlashDuration;
-            PrototypeAudio.Play(PrototypeAudio.Cue.Block);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Ember);
             break;
         }
     }
@@ -232,7 +230,7 @@ public class HeartfirePhase : MonoBehaviour
             if (bullet.IsFlying) continue;
             Vector2 direction = ((Vector2)heart.position - (Vector2)origin).normalized;
             bullet.Launch(this, origin, direction, false);
-            PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Flare);
             break;
         }
     }
@@ -241,15 +239,15 @@ public class HeartfirePhase : MonoBehaviour
     {
         if (!IsRunning || !Alive()) return;
         defeated++;
-        Award(enemyPoints);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Dodge);
+        Award(ScoreManager.Enemy);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Burst);
     }
 
     public void InterceptedShot()
     {
         if (!IsRunning || !Alive()) return;
-        Award(interceptedShotPoints);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Shield);
+        Award(ScoreManager.Intercept);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Deflect);
     }
 
     private static void Award(int points)

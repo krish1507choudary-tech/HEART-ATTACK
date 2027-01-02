@@ -44,10 +44,12 @@ public sealed class HeartBossRun : MonoBehaviour
     public HeartBoss[] lineup = new HeartBoss[BossCount];
     [Min(0f)] public float clearPause = 1.5f;
     [SerializeField] private SpriteRenderer arenaFrame = null;
-    [SerializeField] private AudioClip impactSound = null;
     [SerializeField] private AudioSource impactSource = null;
 
     [Header("Player and arena")]
+    [Min(.05f)] public float gunCooldown = .25f;
+    private float nextShotTime;
+    private SpriteRenderer playerArt;
     [Min(1f)] public float shotSpeed = 19f;
     [Min(1f)] public float moveSpeed = 9f;
     [Min(1f)] public float dashSpeed = 24f;
@@ -94,7 +96,6 @@ public sealed class HeartBossRun : MonoBehaviour
             Destroy(frame.texture);
             Destroy(frame);
         }
-        if (pulseSound) Destroy(pulseSound);
         if (dialogueBlip != null) Destroy(dialogueBlip);
     }
 
@@ -123,8 +124,13 @@ public sealed class HeartBossRun : MonoBehaviour
     private static bool ValidPool(SpriteRenderer[] pool, int size) =>
         pool != null && pool.Length == size && Array.TrueForAll(pool, a => a != null && a.sprite != null);
 
+    private HeartLab lab;
+
+    public bool Completed { get; private set; }
+
     public IEnumerator Play()
     {
+        Completed = false;
         gameplayCamera = Camera.main;
         if (!Ready())
         {
@@ -148,21 +154,34 @@ public sealed class HeartBossRun : MonoBehaviour
         ResetSlots(shots);
         arena.SetActive(true);
         hud.SetActive(true);
+        lab = new HeartLab(heart, bossName.font, gameplayCamera);
         EquipGun();
         backdrop = BossArenaBackdrop.Create(gameplayCamera);
 
         for (int i = 0; i < lineup.Length && heart.RemainingLives > 0; i++)
         {
+            MusicIndex = i + 1;
             backdrop.Show(i);
+            hud.SetActive(false);
+            yield return lab.Shop(lineup[i], i);
             yield return ShowBossIntro(lineup[i], i);
             yield return Fight(lineup[i], i);
             ResetPose();
             lineup[i].SelectWave(-1);
             lineup[i].gameObject.SetActive(false);
+            if (heart.RemainingLives > 0)
+            {
+                // Final victory is independent of the optional cutscene.
+                Completed = i == lineup.Length - 1;
+                var story = FindAnyObjectByType<HeartStory>();
+                if (story && story.isActiveAndEnabled) yield return story.AfterVictory(i);
+            }
         }
         Finish();
     }
 
+    // Zero selects gameplay. Bosses use their one-based encounter number.
+    public int MusicIndex { get; private set; }
     private BossArenaBackdrop backdrop;
     private GameObject introCanvas;
 
@@ -415,7 +434,7 @@ public sealed class HeartBossRun : MonoBehaviour
                 if (stage != lastStep && stage < DivideSteps)
                 {
                     lastStep = stage;
-                    if (stage == 0 || stage == DivideSteps - 1) PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+                    if (stage == 0 || stage == DivideSteps - 1) PrototypeAudio.Play(PrototypeAudio.Cue.Charge);
                     actText.text = $"GOLDEN DIVIDE   {DivideSteps - stage}";
                 }
                 if (live && !fired)
@@ -449,11 +468,12 @@ public sealed class HeartBossRun : MonoBehaviour
                 }
                 else
                 {
-                    Vector2 move = MovementStep(position, area, moveSpeed * dt);
+                    Vector2 move = MovementStep(position, area, moveSpeed * lab.Funds.Speed * dt);
                     if (move.sqrMagnitude > 0f) heading = move.normalized;
                     position += move;
                 }
-                position = ClampToArena(position, area);
+                position = LimitBossMovement(heart.transform.position, position, area);
+                lab.Tick(gameplayCamera, heart.transform.position, position);
                 SetHeartPosition(position);
                 dashText.text = used || liveTime >= duration ? "MOUSE / ARROWS · MOVE" : "ALT · DASH TO GAP     MOUSE / ARROWS · MOVE";
                 float gapX = center + slope * (position.y - area.center.y);
@@ -516,6 +536,8 @@ public sealed class HeartBossRun : MonoBehaviour
         mouseActive = false;
         heading = Vector2.up;
         dash = cooldown = invulnerable = 0f;
+        playerArt = heart.GetComponent<SpriteRenderer>();
+        nextShotTime = 0f;
         trackingAttacks = index >= 1;
 
         for (int i = 0; i < entry.waves.Length; i++)
@@ -524,6 +546,7 @@ public sealed class HeartBossRun : MonoBehaviour
             entry.SelectWave(i);
             volley = 0;
             health = wave.Health;
+            lab.BeginWave(PlayArea());
             BeginWaveGauge(i);
             RectTransform liveFill = healthSegments[healthSegments.Length - 1 - i].rectTransform;
             int pattern = (int)wave.attack;
@@ -554,8 +577,11 @@ public sealed class HeartBossRun : MonoBehaviour
                 }
                 TickTaunt(dt);
                 Rect activeArea = combatArea = PlayArea();
+                Vector2 beforeMove = heart.transform.position;
                 MoveHeart(dt, activeArea);
+                lab.Tick(gameplayCamera, beforeMove, heart.transform.position);
                 TickGun(dt);
+                UpdateCombatHints();
 
                 int previousHealth = health;
                 TickSlots(shots, dt, true);
@@ -586,6 +612,7 @@ public sealed class HeartBossRun : MonoBehaviour
                 yield return null;
             }
 
+            lab.EndWave(health <= 0 && heart.RemainingLives > 0);
             actText.text = string.Empty;
             ClearAttacks();
             CloseTaunt();
@@ -598,7 +625,7 @@ public sealed class HeartBossRun : MonoBehaviour
         HideGun();
         if (index == lineup.Length - 1) yield return LastBeat();
         if (heart.RemainingLives <= 0) yield break;
-        if (ScoreManager.Instance != null) ScoreManager.Instance.AddScore(entry.victoryPoints);
+        if (ScoreManager.Instance) ScoreManager.Instance.AddScore(ScoreManager.BossVictory(index));
         yield return Defeat();
     }
 
@@ -630,8 +657,8 @@ public sealed class HeartBossRun : MonoBehaviour
     };
     private static readonly string[] Specials = {
         "BLOOD RUSH   /   MOVE THROUGH THE GAPS",
-        "OFFBEAT   /   AVOID THE NUMBERED LANES",
-        "LAST BREATH   /   STAY IN THE BUBBLE",
+        "PULSE STORM   /   DODGE DIAGONALLY",
+        "OXYGEN DEBT   /   STAY IN THE BUBBLE",
         "FLATLINE   /   DASH THROUGH THE RINGS"
     };
     private static readonly Color Hot = new Color(1f,.39f,.16f);
@@ -642,7 +669,9 @@ public sealed class HeartBossRun : MonoBehaviour
         encounter = index;
         waveNumber = wave;
         specialUsed = false;
-        tempo = Mathf.Clamp(data.tempo,.7f,1.25f) * (1f + wave*.035f);
+        // Bosses 2-5 fire more often, without shortening individual attack warnings.
+        float pressure = 1.06f + .04f * index;
+        tempo = Mathf.Clamp(data.tempo,.7f,1.25f) * (1f + wave*.035f) * pressure;
         if (!arcArt)
         {
             arcArt = Resources.Load<Sprite>("BossArenas/Arc");
@@ -666,6 +695,7 @@ public sealed class HeartBossRun : MonoBehaviour
             CloseTaunt();
             cooldown = 0f;
             airStart = heart.transform.position;
+            nextFan = encounter == 3 ? AirGrace : .24f;
             PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
             PoseBoss(.24f,-10f,new Vector2(.86f,1.17f),.12f,.44f);
             actText.text = Specials[encounter-1];
@@ -678,6 +708,8 @@ public sealed class HeartBossRun : MonoBehaviour
 
     private void QueueZone(Hazard kind, Vector2 point, float delay, float duration, float radius, int beat=0)
     {
+        if (kind == Hazard.Gate || kind == Hazard.Column || (kind == Hazard.Row && phase != 2) || kind == Hazard.Ring)
+            PrototypeAudio.Play(PrototypeAudio.Cue.Charge);
         zones.Add(new WarningZone {kind=kind,point=point,delay=delay,duration=duration,radius=radius,beat=beat});
     }
 
@@ -694,7 +726,12 @@ public sealed class HeartBossRun : MonoBehaviour
         nextVolley -= dt;
         if (phase == 2)
         {
-            elapsed += dt;
+            if (encounter == 2 || encounter == 3)
+            {
+                TickSpecialFan(dt, area);
+                TickBiology(dt, area); // Advances elapsed once, including during a special.
+            }
+            else elapsed += dt;
             TickSpecial(area);
         }
         else
@@ -716,7 +753,8 @@ public sealed class HeartBossRun : MonoBehaviour
         Vector2 top = new Vector2(boss.transform.position.x,area.yMax-.2f);
         if (Vector2.Distance(top,player)<1.5f)
             top.x = area.center.x + (player.x < area.center.x ? .32f : -.32f)*area.width;
-        float speed = 3.7f + .19f*waveNumber;
+        float velocityScale = 1.04f + .025f * encounter;
+        float speed = (3.7f + .19f*waveNumber) * velocityScale;
         bool left = i%2==0;
         switch ((encounter-1)*2+phase)
         {
@@ -727,11 +765,11 @@ public sealed class HeartBossRun : MonoBehaviour
                          Fragment,19f*Mathf.Cos(a));
                 return .34f;
             case 1: // Two shots can break a clot before it bursts.
-                Spray(top,player,1,0,2.45f+.12f*waveNumber,Clot);
+                Spray(top,player,1,0,(2.45f+.12f*waveNumber)*velocityScale,Clot);
                 return 1.22f;
             case 2:
                 QueueZone(left?Hazard.Column:Hazard.Row,player,.88f,.26f,.58f);
-                if(i%3==2) Spray(top,player,5,18f,speed,Spark);
+                if(i%2==1) Spray(top,player,5,18f,speed,Spark);
                 return .91f;
             case 3:
                 QueueZone(Hazard.Echo,player,.96f,.26f,1.02f);
@@ -740,7 +778,7 @@ public sealed class HeartBossRun : MonoBehaviour
             case 4:
                 QueueZone(Hazard.Mine,player,1.05f,2.6f,.87f);
                 for(int j=-1;j<=1;j++)
-                    Emit(top,Quaternion.Euler(0,0,j*24f)*(player-top).normalized*2.65f,Shadow,17f);
+                    Emit(top,Quaternion.Euler(0,0,j*24f)*(player-top).normalized*(2.65f*velocityScale),Shadow,17f);
                 return 1.19f;
             case 5:
                 for(int j=0;j<6;j++)
@@ -754,9 +792,12 @@ public sealed class HeartBossRun : MonoBehaviour
                 for(int side=-1;side<=1;side+=2)
                 {
                     Vector2 origin = area.center + new Vector2(area.width*.31f*side,area.height*.38f);
-                    for(int j=0;j<4;j++)
-                        Emit(origin,Quaternion.Euler(0,0,(j-1.5f)*26f+side*48f*Mathf.Sin(i*.65f))*Vector2.down*speed,
-                             Fragment,side*17f);
+                    // Lock aim at launch so a sidestep can dodge the converging fans.
+                    if (Vector2.Distance(origin,player)<1.5f)
+                        origin.y=area.yMin+area.height*.12f;
+                    Spray(origin,player,3,15f,speed*1.15f,Fragment);
+                    float flank=side*(left ? 30f : -30f);
+                    Emit(origin,Quaternion.Euler(0,0,flank)*(player-origin).normalized*speed,Fragment);
                 }
                 return .67f;
             default:
@@ -766,9 +807,45 @@ public sealed class HeartBossRun : MonoBehaviour
         }
     }
 
+    private const float AirGrace = 1.65f, AirDuration = 8.8f;
+
+    [Header("Arrhythmia / Four-pulse loop")]
+    [Range(.34f,.7f)] public float pulseWarning = .46f;
+    [Range(.09f,.25f)] public float pulseFlash = .14f;
+    [Range(.3f,2f)] public float pulseRest = .85f;
+    [Header("Ischemia / Oxygen Debt")]
+    [Range(.52f,.9f)] public float finalBubbleScale = .66f;
+
+    private const int PulseHeart = 6;
+    private float nextFan;
+
+    private void TickSpecialFan(float dt, Rect area)
+    {
+        nextFan -= dt;
+        if (nextFan > 0f || (encounter == 3 && phaseAge > AirDuration - .8f)) return;
+        Vector2 player = heart.transform.position;
+        Vector2 top = new Vector2(boss.transform.position.x, area.yMax - .2f);
+        if (Vector2.Distance(top, player) < 1.65f)
+            top.x = area.center.x + (player.x < area.center.x ? .32f : -.32f) * area.width;
+        Spray(top, player, 3, 24f, 3.7f + .19f * waveNumber, encounter == 3 ? Shadow : PulseHeart);
+        nextFan = (encounter == 2 ? 1.62f : 1.44f) / tempo;
+    }
+
     private void TickSpecial(Rect area)
     {
-        int count = encounter switch { 1=>4+waveNumber/2, 2=>6+waveNumber, 3=>0, _=>3+waveNumber/3 };
+        // Arrhythmia repeats until this wave ends. Lock both axes to one snapshot.
+        if (encounter == 2)
+        {
+            if (nextVolley > 0f || zones.Count != 0) return;
+            Vector2 aim = heart.transform.position;
+            int beat = sequence++ % 4 + 1;
+            float warning = Mathf.Max(.34f,pulseWarning - waveNumber*.015f);
+            QueueZone(Hazard.Column,aim,warning,pulseFlash,.46f,beat);
+            QueueZone(Hazard.Row,aim,warning,pulseFlash,.46f);
+            nextVolley = warning + pulseFlash + (beat == 4 ? pulseRest : .12f);
+            return;
+        }
+        int count = encounter switch { 1=>4+waveNumber/2, 3=>0, _=>3+waveNumber/3 };
         if (sequence<count && nextVolley<=0f)
         {
             int i=sequence++;
@@ -776,29 +853,21 @@ public sealed class HeartBossRun : MonoBehaviour
             {
                 case 1:
                     float x=area.center.x+area.width*.255f*Mathf.Sin(i*2.1f+waveNumber);
-                    QueueZone(Hazard.Gate,new Vector2(x,0),1f,2.48f,Mathf.Min(area.width*.15f,1.66f-.08f*waveNumber));
-                    nextVolley=1.52f-.045f*waveNumber;
-                    break;
-                case 2:
-                    int lane=(i*2+1+waveNumber)%6;
-                    for(int j=0;j<2;j++)
-                    {
-                        int n=(lane+j*3)%6;
-                        float center=area.xMin+area.width*(n+.5f)/6f;
-                        QueueZone(Hazard.Column,new Vector2(center,0),1.36f,.41f,area.width/12f,i+1);
-                    }
-                    nextVolley=.96f-.025f*waveNumber;
+                    // Preserve the third-wave burst and the full second of warning.
+                    float rushSpeed = waveNumber == 2 ? 1.22f : 1.09f;
+                    QueueZone(Hazard.Gate,new Vector2(x,0),1f,2.1f / rushSpeed,Mathf.Min(area.width*.15f,1.66f-.08f*waveNumber));
+                    nextVolley=(1.52f-.045f*waveNumber) / rushSpeed;
                     break;
                 case 4:
                     Vector2 target=heart.transform.position;
                     target.x=Mathf.Clamp(target.x,area.xMin+area.width*.18f,area.xMax-area.width*.18f);
                     target.y=Mathf.Clamp(target.y,area.yMin+area.height*.22f,area.yMax-area.height*.22f);
-                    QueueZone(Hazard.Ring,target,.91f,1.9f,area.height*1.09f);
-                    nextVolley=Mathf.Max(dashCooldown+.22f,2.56f-.05f*waveNumber);
+                    QueueZone(Hazard.Ring,target,.91f,1.65f,area.height*1.09f);
+                    nextVolley=Mathf.Max(dashCooldown+.18f,2.42f-.04f*waveNumber);
                     break;
             }
         }
-        if (encounter==3 ? phaseAge>=8.8f : sequence>=count && zones.Count==0)
+        if (encounter==3 ? phaseAge>=AirDuration : sequence>=count && zones.Count==0)
         {
             ClearEffects();
             SwitchPhase(1-waveNumber%2);
@@ -844,16 +913,28 @@ public sealed class HeartBossRun : MonoBehaviour
         line.SetPosition(1,to);
     }
 
+    private const int CircleSteps = 80;
+    private static readonly Vector2[] CircleDirections = BuildCircleDirections();
+    private readonly Vector3[] circlePoints = new Vector3[CircleSteps];
+
+    private static Vector2[] BuildCircleDirections()
+    {
+        var directions = new Vector2[CircleSteps];
+        for (int i=0; i<CircleSteps; i++)
+        {
+            float angle=i*(Mathf.PI*2f/CircleSteps);
+            directions[i]=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+        }
+        return directions;
+    }
+
     private void CircleAt(Vector2 at,float radius,float width,Color tint)
     {
         if(radius<.025f)return;
-        const int steps=80;
-        var line=Stroke(steps,Mathf.Min(radius,width),tint,true);
-        for(int j=0;j<steps;j++)
-        {
-            float a=j*(Mathf.PI*2f/steps);
-            line.SetPosition(j,at+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius);
-        }
+        var line=Stroke(CircleSteps,Mathf.Min(radius,width),tint,true);
+        for(int j=0;j<CircleSteps;j++)
+            circlePoints[j]=at+CircleDirections[j]*radius;
+        line.SetPositions(circlePoints);
     }
 
     private void Mark(Sprite sprite,Vector2 center,float w,float h,Color tint,float angle=0)
@@ -883,14 +964,15 @@ public sealed class HeartBossRun : MonoBehaviour
             var text=obj.AddComponent<TextMeshPro>();
             text.font=actText.font;
             text.alignment=TextAlignmentOptions.Center;
-            text.fontSize=5.5f;
+            text.fontSize=3.8f;
+            text.color=new Color(.48f,.84f,1f);
             text.sortingOrder=13;
-            text.rectTransform.sizeDelta=new Vector2(2f,1f);
+            text.rectTransform.sizeDelta=new Vector2(4f,1f);
             numbers.Add(text);
         }
         var number=numbers[labelCount++];
         number.enabled=true;
-        number.SetText("{0}",(float)beat);
+        number.SetText("PULSE {0}",(float)beat);
         number.transform.position=point;
     }
 
@@ -900,12 +982,14 @@ public sealed class HeartBossRun : MonoBehaviour
         Vector2 player=heart.transform.position;
         if(phase==2 && encounter==3)
         {
-            float u=Mathf.Max(0f,phaseAge-1.65f);
-            Vector2 target=area.center+new Vector2(Mathf.Min(4.25f,area.width*.25f)*Mathf.Sin(u*1.06f),
-                area.height*(.19f*Mathf.Sin(u*1.68f)-.08f));
-            Vector2 center=Vector2.Lerp(airStart,target,Mathf.SmoothStep(0f,1f,phaseAge/1.65f));
-            float r=Mathf.Min(area.width*.32f,2.34f-.09f*waveNumber-.37f*Mathf.Sin(u*1.9f));
-            bool outside=Vector2.Distance(player,center)>r;
+            float u=Mathf.Max(0f,phaseAge-AirGrace);
+            float motion=u*1.32f;
+            Vector2 target=area.center+new Vector2(Mathf.Min(4.25f,area.width*.25f)*Mathf.Sin(motion*1.19f),
+                area.height*(.19f*Mathf.Sin(motion*1.86f)-.08f));
+            Vector2 center=Vector2.Lerp(airStart,target,Mathf.SmoothStep(0f,1f,phaseAge/AirGrace));
+            float startRadius=Mathf.Min(area.width*.24f,1.75f-.07f*waveNumber);
+            float r=Mathf.Lerp(startRadius,startRadius*finalBubbleScale,u/(AirDuration-AirGrace));
+            bool outside=(player-center).sqrMagnitude>r*r;
             Draw(dimmer,area.center,area.width,area.height,Fade(Violet,outside?.6f:.28f));
             CircleAt(center,r,.18f,Fade(Cyan,.25f));
             CircleAt(center,r,.054f,Cyan);
@@ -922,7 +1006,11 @@ public sealed class HeartBossRun : MonoBehaviour
         for(int j=zones.Count-1;j>=0;j--)
         {
             WarningZone z=zones[j];
+            float previousAge=z.age;
             z.age+=dt;
+            // A long frame must still show and resolve the locked cross once.
+            if(encounter==2 && phase==2 && previousAge<z.delay && z.age>=z.delay+z.duration)
+                z.age=z.delay;
             if(z.age>=z.delay+z.duration){zones.RemoveAt(j);continue;}
             zones[j]=z;
             bool live=z.age>=z.delay;
@@ -931,11 +1019,15 @@ public sealed class HeartBossRun : MonoBehaviour
             Vector2 p=z.point;
             float radius=z.radius;
             Color hue=encounter switch {1=>Crimson,2=>Cyan,3=>Violet,_=>Hot};
-            Color edge=live?Color.white:Fade(hue,.58f+.42f*windup);
-            if(live && z.age-dt<z.delay && lastStrikeFrame!=Time.frameCount)
+            bool pulse=encounter==2 && phase==2;
+            if (pulse) hue=new Color(.08f,.46f,1f);
+            Color edge=live?(pulse ? new Color(.38f,.8f,1f) : Color.white):Fade(hue,.58f+.42f*windup);
+            if(live && previousAge<z.delay && lastStrikeFrame!=Time.frameCount)
             {
                 lastStrikeFrame=Time.frameCount;
-                PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
+                PrototypeAudio.Play(z.kind == Hazard.Gate ? PrototypeAudio.Cue.Rush :
+                    z.kind == Hazard.Column || z.kind == Hazard.Row || z.kind == Hazard.Ring ?
+                    PrototypeAudio.Cue.Ray : PrototypeAudio.Cue.Beam);
             }
             switch(z.kind)
             {
@@ -964,10 +1056,10 @@ public sealed class HeartBossRun : MonoBehaviour
                     Bar(from-offset,to-offset,.04f,edge);
                     Bar(from+offset,to+offset,.04f,edge);
                     Bar(from,Vector2.Lerp(from,to,windup),live?.13f:.045f,edge);
-                    if(z.beat>0 && !live) NumberAt(z.beat,(from+to)*.5f+Vector2.up*(z.beat%2==0?1f:-1f));
+                    if(z.beat>0 && !live) NumberAt(z.beat,new Vector2(area.xMin+Mathf.Min(area.width*.5f,1.85f),area.yMax-area.height*.15f));
                     if(live)
                     {
-                        Mark(arcArt,(from+to)*.5f,2*radius,(from-to).magnitude,Color.white,row?90:0);
+                        Mark(arcArt,(from+to)*.5f,2*radius,(from-to).magnitude,pulse ? new Color(.32f,.75f,1f) : Color.white,row?90:0);
                         if(Mathf.Abs(row?player.y-p.y:player.x-p.x)<radius+heartRadius)Hurt();
                     }
                     break;
@@ -1016,11 +1108,7 @@ public sealed class HeartBossRun : MonoBehaviour
 
     private void PlayBeamImpact(bool heavy)
     {
-        PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
-        if (impactSound != null && impactSource != null)
-        {
-            impactSource.PlayOneShot(impactSound, heavy ? .57f : .34f);
-        }
+        PrototypeAudio.Play(heavy ? PrototypeAudio.Cue.HeavyRay : PrototypeAudio.Cue.Ray);
         if (gameplayCamera != null)
         {
             cameraShake?.Kill();
@@ -1040,7 +1128,6 @@ public sealed class HeartBossRun : MonoBehaviour
 
 
     private const float KickDuration = .145f;
-    private AudioClip pulseSound;
     private readonly SpriteRenderer[] bursts = new SpriteRenderer[8];
     private readonly float[] burstLife = new float[8];
     private int nextBurst;
@@ -1057,9 +1144,15 @@ public sealed class HeartBossRun : MonoBehaviour
             barrel.transform.localPosition = new Vector3(.465f, -.026f, 0f);
         }
         if (flare) flash.sprite = flare;
+        var bolt = Resources.Load<Sprite>("HeartCombat/PulseBolt");
         foreach (var slot in shots)
         {
-            CandyBolt.Attach(slot.visual);
+            if (bolt)
+            {
+                slot.visual.sprite = bolt;
+                slot.visual.color = Color.white;
+                slot.visual.transform.localScale = Vector3.one * 1.15f;
+            }
             slot.visual.sortingOrder = 18;
         }
         if (burst)
@@ -1072,23 +1165,6 @@ public sealed class HeartBossRun : MonoBehaviour
                 fx.enabled = false;
                 bursts[i] = fx;
             }
-
-        if (pulseSound) return;
-        // One short pitch drop with a noise transient. Keep gameplay RNG untouched.
-        const int rate = 44100;
-        float[] samples = new float[rate / 7];
-        var noise = new System.Random(51);
-        float phase = 0f;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / rate;
-            phase += 2f * Mathf.PI * (105f + 1160f * Mathf.Exp(-75f * t)) / rate;
-            float snap = (float)(noise.NextDouble() * 2 - 1) * Mathf.Exp(-140f * t);
-            samples[i] = Mathf.Min(1f, t * 2500f) *
-                (.48f * snap + .5f * Mathf.Sin(phase) * Mathf.Exp(-36f * t));
-        }
-        pulseSound = AudioClip.Create("Pulse shot", samples.Length, 1, rate, false);
-        pulseSound.SetData(samples, 0);
     }
 
     private void PulseImpact(Vector2 point)
@@ -1169,12 +1245,12 @@ public sealed class HeartBossRun : MonoBehaviour
 
         TickBursts(dt);
         flashTime -= dt;
-        if (HeartShotInput.Pressed && Array.Exists(shots, slot => !slot.armed))
+        if (Time.time >= nextShotTime && HeartShotInput.Pressed && Array.Exists(shots, slot => !slot.armed))
         {
             Launch(shots, origin, origin + direction * (offset.magnitude + 2f), shotSpeed, 0f, .1f);
+            nextShotTime = Time.time + gunCooldown * lab.Funds.FireDelay;
             flashTime = gun ? KickDuration : 0f;
-            if (impactSource && pulseSound) impactSource.PlayOneShot(pulseSound, .52f);
-            else PrototypeAudio.Play(PrototypeAudio.Cue.Block);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Bolt);
         }
         if (!gun) return;
         float kick = Mathf.Clamp01(flashTime / KickDuration);
@@ -1194,7 +1270,7 @@ public sealed class HeartBossRun : MonoBehaviour
         dash = Mathf.Max(0f, dash - dt);
         invulnerable = Mathf.Max(0f, invulnerable - dt);
         Vector2 position = heart.transform.position;
-        float speed = slowdown > 0 ? moveSpeed * .45f : moveSpeed;
+        float speed = moveSpeed * lab.Funds.Speed * (slowdown > 0 ? .45f : 1f);
         Vector2 step = MovementStep(position, area, speed * dt);
 
         if (dash <= 0f && step.sqrMagnitude > .000001f) heading = step.normalized;
@@ -1206,9 +1282,15 @@ public sealed class HeartBossRun : MonoBehaviour
             PrototypeAudio.Play(PrototypeAudio.Cue.Dodge);
         }
         if (dash > 0f) step = heading * (dashSpeed * dt);
-        SetHeartPosition(ClampToArena(position + step, area));
+        SetHeartPosition(LimitBossMovement(position, position + step, area));
+    }
+
+    private void UpdateCombatHints()
+    {
+        string fire = Time.time < nextShotTime ? "RELOADING" : "CLICK / Z · FIRE";
         dashText.text = cooldown > 0f
-            ? $"CLICK / Z · FIRE     DASH {cooldown:0.0}s"
+            ? $"{fire}     DASH {cooldown:0.0}s"
+            : Time.time < nextShotTime ? "RELOADING     SPACE / SHIFT · DASH"
             : "CLICK / Z · FIRE     SPACE / SHIFT · DASH";
     }
 
@@ -1242,6 +1324,51 @@ public sealed class HeartBossRun : MonoBehaviour
         bool allowWasd = current != lineup[0];
         return (Input.GetKey(positiveArrow) || (allowWasd && Input.GetKey(positive)) ? 1 : 0)
             - (Input.GetKey(negativeArrow) || (allowWasd && Input.GetKey(negative)) ? 1 : 0);
+    }
+
+    // The boss occupies the top of the arena. Sweep the heart against its
+    // animated bounds so even a full dash in one frame cannot cross the sprite.
+    private Vector2 LimitBossMovement(Vector2 from, Vector2 target, Rect area)
+    {
+        Vector2 to = ClampToArena(target, area);
+        Bounds art = boss.bounds;
+        Vector3 size = playerArt ? playerArt.bounds.extents : Vector3.zero;
+        float padding = Mathf.Max(heartRadius, Mathf.Max(size.x, size.y)) + .08f;
+        float left = art.min.x - padding;
+        float right = art.max.x + padding;
+        float bottom = art.min.y - padding;
+
+        // A pose change can expand the sprite onto a stationary player.
+        if (from.x > left && from.x < right && from.y > bottom)
+        {
+            float side = from.x < art.center.x ? left : right;
+            if (Mathf.Abs(from.x - side) < from.y - bottom)
+            {
+                from.x = side;
+                to.x = side == left ? Mathf.Min(to.x, left) : Mathf.Max(to.x, right);
+            }
+            else
+            {
+                from.y = bottom;
+                to.y = Mathf.Min(to.y, bottom);
+            }
+        }
+        if (from.y <= bottom && to.y <= bottom) return to;
+
+        // Test only the part of the path above the lower edge.
+        float entryX = from.x, exitX = to.x;
+        if (from.y <= bottom || to.y <= bottom)
+        {
+            float x = Mathf.Lerp(from.x, to.x, (bottom - from.y) / (to.y - from.y));
+            if (from.y <= bottom) entryX = x;
+            else exitX = x;
+        }
+        if (Mathf.Max(entryX, exitX) <= left || Mathf.Min(entryX, exitX) >= right)
+            return to;
+        if (entryX <= left) to.x = left;
+        else if (entryX >= right) to.x = right;
+        else to.y = bottom;
+        return ClampToArena(to, area);
     }
 
     private Vector2 ClampToArena(Vector2 value, Rect area) => new Vector2(
@@ -1312,7 +1439,7 @@ public sealed class HeartBossRun : MonoBehaviour
     {
         if (dash > 0f || invulnerable > 0f || heart.RemainingLives <= 0) return;
         invulnerable = recoveryTime;
-        heart.PlayHitEffect();
+        lab.TakeHit();
         if ((current == lineup[0] || phase != 2) && heart.RemainingLives > 0 && Time.time >= hitReady && tauntPages == null &&
             current.hitTaunts != null && current.hitTaunts.Length > 0)
         {
@@ -1407,6 +1534,7 @@ public sealed class HeartBossRun : MonoBehaviour
             yield return null;
             time += Time.deltaTime;
         }
+        if (good == 5 && ScoreManager.Instance) ScoreManager.Instance.AddScore(ScoreManager.FinalRhythm);
         ClearEffects();
     }
 
@@ -1606,6 +1734,7 @@ public sealed class HeartBossRun : MonoBehaviour
             Color tint=kind==Drop?Amber:kind==Spark?Cyan:kind==Shadow?Violet:Crimson;
             if (trackingAttacks && encounter==4) tint=Hot;
             if (kind == Clot && chipped[i]) tint = Color.Lerp(Crimson,Color.white,.6f);
+            if (kind == PulseHeart) { size = .36f; tint = Cyan; }
             Draw(art,point,size,size,tint);
             float radius=heartRadius+size*.4f;
             bool contact=SegmentDistanceSquared(pos,before,point)<=radius*radius;
@@ -1704,7 +1833,12 @@ public sealed class HeartBossRun : MonoBehaviour
             if (isBeam)
             {
                 slot.beamColor = slot.visual.color;
-                if (delay <= 0f) ShowBeam(slot);
+                if (delay <= 0f)
+                {
+                    ShowBeam(slot);
+                    PrototypeAudio.Play(PrototypeAudio.Cue.Ray);
+                }
+                else PrototypeAudio.Play(PrototypeAudio.Cue.Charge);
             }
             return;
         }
@@ -1817,6 +1951,11 @@ public sealed class HeartBossRun : MonoBehaviour
                 Vector2 direction = slot.to - slot.from;
                 float angle = pool == blackHearts ? 0f : Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
                 Place(slot.visual.transform, to, angle);
+                if (playerShot)
+                {
+                    float pulse = Mathf.Sin(slot.age * 42f);
+                    slot.visual.transform.localScale = new Vector3(1.16f + .09f*pulse, 1.14f - .09f*pulse, 1f);
+                }
                 if (!slot.visual.gameObject.activeSelf) slot.visual.gameObject.SetActive(true);
             }
             else if (!slot.visual.gameObject.activeSelf)
@@ -1848,7 +1987,7 @@ public sealed class HeartBossRun : MonoBehaviour
                     if (health <= 0) return;
                     PulseImpact(target + (slot.from - target).normalized * bossRadius);
                     health--;
-                    if (ScoreManager.Instance != null) ScoreManager.Instance.AddScore(5);
+                    if (ScoreManager.Instance) ScoreManager.Instance.AddScore(ScoreManager.BossHit);
                     ResetSlot(slot);
                 }
                 else if (dash <= 0f && invulnerable <= 0f && heart.RemainingLives > 0)
@@ -1990,6 +2129,9 @@ public sealed class HeartBossRun : MonoBehaviour
 
     private void Finish()
     {
+        lab?.Dispose();
+        lab = null;
+        MusicIndex = 0;
         if (backdrop) Destroy(backdrop.gameObject);
         backdrop = null;
         foreach (var fx in bursts) if (fx) Destroy(fx.gameObject);

@@ -10,7 +10,6 @@ public sealed class HeartBoss : MonoBehaviour
     public Color accent = Color.white;
     public string[] hitTaunts;
     public SpriteRenderer artwork;
-    [Min(0)] public int victoryPoints = 2000;
     [Tooltip("The five saved wave objects in play order.")]
     public HeartBossWave[] waves = new HeartBossWave[WaveCount];
 

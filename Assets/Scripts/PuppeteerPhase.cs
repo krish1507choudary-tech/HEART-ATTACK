@@ -40,7 +40,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
     [SerializeField] private CanvasGroup tauntPanel = null;
     [SerializeField] private TMP_Text tauntText = null;
     [SerializeField] private TMP_Text tauntSecondLine = null;
-    [SerializeField] private AudioClip impactSound = null;
     [SerializeField] private SpriteRenderer openingCannonStyle = null;
 
     [Header("Encounter")]
@@ -357,11 +356,7 @@ public sealed class PuppeteerPhase : MonoBehaviour
 
     private void PlayBeamImpact(bool heavy)
     {
-        PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
-        if (impactSound != null)
-        {
-            GetImpactSource().PlayOneShot(impactSound, heavy ? .57f : .34f);
-        }
+        PrototypeAudio.Play(heavy ? PrototypeAudio.Cue.HeavyRay : PrototypeAudio.Cue.Ray);
         if (arenaFrame != null)
         {
             framePulse?.Kill();
@@ -478,7 +473,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
                 return 1.55f;
             case 3:
                 PoseBoss(-.11f, 7f, new Vector2(1.06f, .92f), .22f, 0f);
-                PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
                 float xTarget = Mathf.Clamp(target.x, left + 1f, right - 1f);
                 Begin(beams, new Vector2(xTarget - sweep, top), new Vector2(xTarget + sweep, bottom),
                     CenterStageBeamDelay, .59f, .75f, showWarning: true);
@@ -486,7 +480,6 @@ public sealed class PuppeteerPhase : MonoBehaviour
                 return 2.11f;
             default:
                 PoseBoss(-.16f, -9f, new Vector2(1.11f, .88f), .25f, 0f);
-                PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
                 float yTarget = Mathf.Clamp(target.y, bottom + .55f, top - .55f);
                 Begin(beams, new Vector2(left, yTarget - .55f * sweep), new Vector2(right, yTarget + .55f * sweep),
                     FinalCurtainBeamDelay, .69f, .8f, showWarning: true);
@@ -570,7 +563,12 @@ public sealed class PuppeteerPhase : MonoBehaviour
             if (isBeam)
             {
                 slot.beamColor = slot.visual.color;
-                if (delay <= 0f) ShowBeam(slot);
+                if (delay <= 0f)
+                {
+                    ShowBeam(slot);
+                    PrototypeAudio.Play(PrototypeAudio.Cue.Ray);
+                }
+                else PrototypeAudio.Play(PrototypeAudio.Cue.Charge);
             }
             return;
         }

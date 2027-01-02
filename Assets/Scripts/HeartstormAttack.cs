@@ -68,7 +68,7 @@ public class HeartstormAttack : MonoBehaviour
         SetRail(warningEdgeA, 1f);
         SetRail(warningEdgeB, -1f);
         attackSprite.gameObject.SetActive(false);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+        PrototypeAudio.Play(movingSpear ? PrototypeAudio.Cue.Tension : PrototypeAudio.Cue.Charge);
     }
 
     public static float RayLength(Rect bounds, Vector2 origin, Vector2 direction)
@@ -111,7 +111,7 @@ public class HeartstormAttack : MonoBehaviour
             attackSprite.gameObject.SetActive(true);
             attackSprite.color = Color.white;
             if (animator != null) { animator.Rebind(); animator.Update(0f); }
-            PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
+            PrototypeAudio.Play(movingSpear ? PrototypeAudio.Cue.Spear : PrototypeAudio.Cue.HeavyRay);
         }
         if (movingSpear)
         {

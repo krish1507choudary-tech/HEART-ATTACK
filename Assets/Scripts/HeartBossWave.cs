@@ -15,7 +15,7 @@ public sealed class HeartBossWave : MonoBehaviour
 
     public Pattern attack;
     [TextArea(2, 2)] public string taunt;
-    [Min(1), Tooltip("Shots required to clear this wave. Each shot still awards five points.")]
+    [Min(1), Tooltip("Successful hits required to clear this wave.")]
     public int hitPoints = 40;
     [Range(0.7f, 1.25f), Tooltip("Enemy clock only. 1 uses the original timing. Player controls are unchanged.")]
     public float tempo = 1f;

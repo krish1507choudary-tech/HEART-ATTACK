@@ -51,7 +51,7 @@ public class HeartfireEnemy : MonoBehaviour
         if (!warned && fireTimer <= warningDuration)
         {
             warned = true;
-            PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+            PrototypeAudio.Play(PrototypeAudio.Cue.Tension);
         }
         if (fireTimer <= 0f)
         {
@@ -71,7 +71,7 @@ public class HeartfireEnemy : MonoBehaviour
             Owner.EnemyDefeated();
             Retire();
         }
-        else PrototypeAudio.Play(PrototypeAudio.Cue.Bounce);
+        else PrototypeAudio.Play(PrototypeAudio.Cue.Crack);
     }
 
     public void Retire()

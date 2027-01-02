@@ -28,10 +28,9 @@ public class HeartstringsPhase : MonoBehaviour
     [Tooltip("Chance of warning the heart's current lane, encouraging active dodging.")]
     [Range(0f, 1f)] public float aimedPulseChance = 0.75f;
 
-    [Header("Movement and Scoring")]
+    [Header("Movement")]
     [Min(1f)] public float heartMoveSpeed = 10f;
     [Min(0f)] public float hitGracePeriod = 0.65f;
-    [Min(0)] public int dodgePoints = 10;
     [Tooltip("Lane and signal positions define the arena; no camera-sized objects are generated.")]
     public Color idleSignalColor = new Color(1f, 0.45f, 0.72f, 0.2f);
 
@@ -185,7 +184,7 @@ public class HeartstringsPhase : MonoBehaviour
         if (lane == lastLane) lane = (lane + 1) % lanes.Length;
         lastLane = lane;
         pending.Add(new PendingPulse { lane = lane, fromLeft = launchCount++ % 2 == 0 });
-        PrototypeAudio.Play(PrototypeAudio.Cue.Warning);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Tension);
     }
 
     private void TickSignals(float dt)
@@ -204,7 +203,7 @@ public class HeartstringsPhase : MonoBehaviour
                 if (projectile.IsFlying) continue;
                 Transform exit = pulse.fromLeft ? rightSignals[pulse.lane].transform : leftSignals[pulse.lane].transform;
                 projectile.Launch(this, signal.transform.position, exit.position.x, pulse.fromLeft);
-                PrototypeAudio.Play(PrototypeAudio.Cue.Beam);
+                PrototypeAudio.Play(pulse.fromLeft ? PrototypeAudio.Cue.PluckL : PrototypeAudio.Cue.PluckR);
                 break;
             }
             pending.RemoveAt(i);
@@ -230,8 +229,8 @@ public class HeartstringsPhase : MonoBehaviour
     {
         if (!IsRunning || !Alive()) return;
         dodged++;
-        if (ScoreManager.Instance != null) ScoreManager.Instance.AddScore(dodgePoints);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Dodge);
+        if (ScoreManager.Instance) ScoreManager.Instance.AddScore(ScoreManager.Pulse);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Slip);
     }
 
     private int ActiveCount()

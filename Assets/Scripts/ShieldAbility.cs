@@ -10,6 +10,8 @@ public class ShieldAbility : MonoBehaviour
     public float shieldDuration = 5f;
 
     private float shieldTimer = 0f;
+    public float RemainingFraction => shieldDuration > 0f
+        ? Mathf.Clamp01(1f - shieldTimer / shieldDuration) : 0f;
 
     void Start()
     {

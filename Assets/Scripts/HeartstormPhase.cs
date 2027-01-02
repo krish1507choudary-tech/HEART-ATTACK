@@ -22,8 +22,6 @@ public class HeartstormPhase : MonoBehaviour
     [Min(0.5f)] public float spearInterval = 1.8f;
     [Min(1f)] public float heartMoveSpeed = 9f;
     [Min(0f)] public float hitGracePeriod = 0.8f;
-    [Min(0)] public int cannonDodgePoints = 25;
-    [Min(0)] public int spearDodgePoints = 10;
 
     public bool IsRunning { get; private set; }
     public Rect PlayBounds => Rect.MinMaxRect(boundsMin.position.x, boundsMin.position.y,
@@ -205,8 +203,8 @@ public class HeartstormPhase : MonoBehaviour
     public void Dodged(bool spear)
     {
         if (!IsRunning || !Alive()) return;
-        if (ScoreManager.Instance != null) ScoreManager.Instance.AddScore(spear ? spearDodgePoints : cannonDodgePoints);
-        PrototypeAudio.Play(PrototypeAudio.Cue.Dodge);
+        if (ScoreManager.Instance) ScoreManager.Instance.AddScore(spear ? ScoreManager.Spear : ScoreManager.Cannon);
+        PrototypeAudio.Play(PrototypeAudio.Cue.Slip);
     }
 
     private bool Alive() { return heartHealth != null && heartHealth.RemainingLives > 0; }
